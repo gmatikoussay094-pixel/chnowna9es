@@ -16,6 +16,8 @@ export function metaClient({ pageId, pageToken, version = process.env.META_GRAPH
   return {
     publishPost: message => call(`${pageId}/feed`, { method: 'POST', body: { message } }),
     getComments: objectId => call(`${objectId}/comments`),
+    // Les noms de métriques ne sont PAS codés en dur : à choisir dans la doc Insights de votre version d'API.
+    getInsights: (metrics, period) => call(`${pageId}/insights?metric=${encodeURIComponent(metrics.join(','))}&period=${encodeURIComponent(period)}`),
     replyToComment: (commentId, message) => call(`${commentId}/comments`, { method: 'POST', body: { message } }),
   };
 }

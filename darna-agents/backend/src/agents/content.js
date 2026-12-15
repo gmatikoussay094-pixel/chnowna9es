@@ -6,7 +6,7 @@ export async function draftPost({ llm, store, topic }) {
     { role: 'system', content: 'Tu rédiges un post Facebook court, utile, en arabe tunisien simple, sans promesse chiffrée mensongère ni faux témoignage. Pas de hashtags en excès.' },
     { role: 'user', content: `Sujet : ${topic}` },
   ]);
-  const item = store.addContent({ body, topic, status: 'pending_approval', ai_generated: true, approved_by: null });
-  store.audit('content.drafted', { id: item.id, topic });
+  const item = await store.addContent({ body, topic, status: 'pending_approval', ai_generated: true, approved_by: null });
+  await store.audit('content.drafted', { id: item.id, topic });
   return item;
 }

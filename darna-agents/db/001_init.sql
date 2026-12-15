@@ -103,7 +103,7 @@ CREATE TABLE ai_usage (
   model         text NOT NULL,
   input_tokens  int NOT NULL,
   output_tokens int NOT NULL,
-  cost_usd      numeric(10,6) NOT NULL,
+  cost_usd      numeric(10,6),             -- NULL si les prix du modèle ne sont pas configurés
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 

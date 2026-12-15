@@ -1,0 +1,29 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARNA CAPITAL — لوحة الإدارة</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f5ef;color:#222}header{background:#4b5320;color:#fff;padding:12px 16px;display:flex;justify-content:space-between}
+main{padding:16px;max-width:900px;margin:auto}nav button{margin:2px;padding:8px 12px;border:0;border-radius:8px;background:#e4e2d3;cursor:pointer}nav button.on{background:#4b5320;color:#fff}
+.card{background:#fff;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0002}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button.act{padding:6px 10px;border:0;border-radius:6px;background:#4b5320;color:#fff;cursor:pointer}button.bad{background:#a33}input{padding:8px;margin:4px;width:90%;max-width:320px}.tag{font-size:12px;background:#eee;border-radius:6px;padding:2px 6px}</style></head>
+<body><header><b>DARNA CAPITAL</b><span id="who"></span></header><main id="app"></main>
+<script>
+const $=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==='on'?Object.assign(e,v):e.setAttribute(x,v);for(const c of k.flat())e.append(c);return e};
+const api=async(p,m='GET',b)=>{const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'darna'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const app=document.getElementById('app');let tab='agents',me=null;
+const TABS={agents:'الوكلاء',content:'المحتوى',inbox:'الرسائل والتعليقات',analytics:'الإحصائيات',usage:'تكلفة الذكاء الاصطناعي',qa:'تقارير QA',audit:'سجل النشاط'};
+async function login(){const e=$('input',{id:'em',placeholder:'email',type:'email'}),p=$('input',{id:'pw',placeholder:'password',type:'password'}),err=$('p',{id:'err'});
+ app.replaceChildren($('div',{class:'card'},$('h3',{},'تسجيل الدخول'),e,p,$('button',{class:'act',id:'go',on:{onclick:async()=>{try{await api('login','POST',{email:e.value,password:p.value});boot()}catch(x){err.textContent=x.message}}}},'دخول'),err))}
+const ago=s=>s?new Date(s).toLocaleString():'';
+const views={
+ async agents(){const l=await api('agents');return l.map(a=>$('div',{class:'card row','data-agent':a.kind},$('b',{},a.kind),$('span',{class:'tag'},a.status),$('span',{},...['start','pause','stop'].map(x=>$('button',{class:'act'+(x==='stop'?' bad':''),on:{onclick:async()=>{try{await api(`agents/${a.kind}/${x}`,'POST');render()}catch(e){alert(e.message)}}}},{start:'تشغيل',pause:'إيقاف مؤقت',stop:'إيقاف'}[x]))))) },
+ async content(){const l=await api('content');if(!l.length)return[$('p',{},'لا توجد مسودات.')];return l.map(c=>$('div',{class:'card','data-content':c.id},$('p',{},c.body),$('div',{class:'row'},$('span',{class:'tag'},c.status+(c.ai_generated?' · AI':'')),$('span',{},...(c.status==='pending_approval'?[btn('موافقة',`content/${c.id}/approve`),btn('رفض',`content/${c.id}/reject`,1)]:[]),...(c.status==='approved'?[btn('نشر على فيسبوك',`content/${c.id}/publish`)]:[]))))) },
+ async inbox(){const l=await api('inbox');if(!l.length)return[$('p',{},'لا شيء.')];return l.map(i=>$('div',{class:'card'},$('p',{},i.body),$('span',{class:'tag'},i.kind+' · '+i.status+' · '+(i.category||'')),i.draft_reply?$('p',{},'مسودة رد: '+i.draft_reply):'')) },
+ async analytics(){const a=await api('analytics');return[$('div',{class:'card'},$('h4',{},'أسبوعي'),...(a.weekly.metrics.length?a.weekly.metrics.map(m=>$('p',{},`${m.name}: ${m.total} (السابق ${m.previous}، التغير ${m.change_pct??'—'}%)`)):[$('p',{},'لا بيانات: اربط صفحة فيسبوك أولاً.')]))] },
+ async usage(){const u=await api('usage');return[$('div',{class:'card'},$('p',{},`الاستدعاءات: ${u.calls}`),$('p',{},`tokens: ${u.input_tokens} داخل / ${u.output_tokens} خارج`),$('p',{},`التكلفة: ${u.cost_usd==null?'غير محسوبة (أضف أسعار النموذج)':u.cost_usd.toFixed(4)+' USD'}`))] },
+ async qa(){const l=await api('qa');return l.length?l.map(q=>$('div',{class:'card'},`${q.passed}/${q.total} — ${q.target_url} — ${ago(q.created_at)}`)):[$('p',{},'لا تقارير بعد.')]},
+ async audit(){const l=await api('audit');return l.map(a=>$('div',{class:'card'},$('b',{},a.action),' ',ago(a.created_at),$('pre',{},JSON.stringify(a.details))))}};
+const btn=(t,p,bad)=>$('button',{class:'act'+(bad?' bad':''),on:{onclick:async()=>{try{await api(p,'POST');render()}catch(e){alert(e.message)}}}},t);
+async function render(){const nav=$('nav',{},...Object.entries(TABS).map(([k,v])=>$('button',{class:k===tab?'on':'',on:{onclick:()=>{tab=k;render()}}},v)));
+ let body;try{body=await views[tab]()}catch(e){body=[$('p',{},e.message)]}app.replaceChildren(nav,...body)}
+async function boot(){try{me=await api('me');document.getElementById('who').textContent=me.email+' · '+me.role;render()}catch{login()}}
+boot();
+</script></body></html>

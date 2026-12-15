@@ -1,0 +1,19 @@
+// Démarrage : SESSION_SECRET (>=32 car.) obligatoire. DATABASE_URL => Postgres, sinon mémoire (développement uniquement).
+import { createApp } from './server.js';
+import { memoryStore } from './store.js';
+import { hashPassword } from './auth.js';
+import { decrypt } from './crypto.js';
+import { metaClient } from './meta.js';
+const env = process.env;
+if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET (>=32 chars) is required');
+const store = env.DATABASE_URL ? await (await import('./store.pg.js')).pgStore(env.DATABASE_URL) : memoryStore();
+if (!env.DATABASE_URL) console.warn('[dev] DATABASE_URL absent : stockage en mémoire, données perdues à l’arrêt');
+if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD && !(await store.findUser(env.ADMIN_EMAIL.toLowerCase())))
+  await store.createUser({ email: env.ADMIN_EMAIL.toLowerCase(), role: 'admin', password_hash: hashPassword(env.ADMIN_PASSWORD) });
+const metaFactory = async () => {
+  const c = await store.getFbConnection();
+  if (!c) throw Object.assign(new Error('Facebook not connected'), { status: 409 });
+  return metaClient({ pageId: c.page_id, pageToken: decrypt(c.token_ciphertext) });
+};
+createApp({ store, secret: env.SESSION_SECRET, metaFactory, secureCookie: env.NODE_ENV === 'production' })
+  .listen(env.PORT || 3000, () => console.log('DARNA agents listening on', env.PORT || 3000));
