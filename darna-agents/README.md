@@ -11,7 +11,7 @@ Plateforme séparée de l'app « شنية نقص اليوم؟ » (non modifiée)
 | Client Meta Graph API | testé avec faux `fetch` uniquement |
 | Store PostgreSQL + schéma `db/001_init.sql` | **non testé** (pas de serveur Postgres disponible) |
 | OAuth Facebook, chiffrement du token à la connexion | **non implémenté** (le chiffrement AES-GCM existe et est testé) |
-| Exécution planifiée des agents (cron / file de jobs) | **non implémentée** : start/pause/stop ne change que le statut |
+| Exécution planifiée | partielle : POST /api/cron/tick (secret CRON_SECRET) fait produire des brouillons à l’agent Contenu s’il est « running » ; autres agents pas encore planifiés. Testé avec faux LLM |
 | Simulation : génération de personas déterministes | testée ; pas d'interface ni de moteur d'interactions |
 
 ## Lancer en local
@@ -21,7 +21,7 @@ Plateforme séparée de l'app « شنية نقص اليوم؟ » (non modifiée)
     NODE_PATH=<node_modules avec playwright> node test/dashboard.e2e.mjs
 
 ## Variables d'environnement (jamais dans le code ni côté navigateur)
-SESSION_SECRET, DATABASE_URL, TOKEN_ENC_KEY (32 octets base64), OPENAI_API_KEY, OPENAI_MODEL,
+SESSION_SECRET, CRON_SECRET (>=32 car.), DATABASE_URL, TOKEN_ENC_KEY (32 octets base64), OPENAI_API_KEY, OPENAI_MODEL,
 OPENAI_PRICE_IN_PER_M / OPENAI_PRICE_OUT_PER_M (optionnels, pour le coût), META_GRAPH_VERSION,
 ADMIN_EMAIL / ADMIN_PASSWORD (premier admin), PGSSL=disable (dev local uniquement).
 

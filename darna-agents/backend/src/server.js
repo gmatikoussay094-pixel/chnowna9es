@@ -6,11 +6,13 @@ import { requirePerm } from './rbac.js';
 import { transition } from './approval.js';
 import { weeklyReport, dailyReport } from './agents/analytics.js';
 import { KINDS } from './store.js';
+import { tick } from './runner.js';
+import { timingSafeEqual } from 'node:crypto';
 
 const PAGE = readFileSync(fileURLToPath(new URL('../dashboard/index.html', import.meta.url)));
 const HEADERS = { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
 
-export function createApp({ store, secret, metaFactory = async () => { throw Object.assign(new Error('Facebook not connected'), { status: 409 }); }, secureCookie = false }) {
+export function createApp({ store, secret, metaFactory = async () => { throw Object.assign(new Error('Facebook not connected'), { status: 409 }); }, secureCookie = false, cronSecret = '', llmFactory = async () => { throw new Error('OpenAI not configured'); } }) {
   const attempts = new Map(); // limitation simple des essais de connexion par IP
   const send = (res, code, obj) => { res.writeHead(code, { ...HEADERS, 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
   const body = req => new Promise((ok, ko) => { let d = ''; req.on('data', c => { d += c; if (d.length > 100_000) { ko(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { ko(Object.assign(new Error('bad json'), { status: 400 })); } }); });
@@ -21,6 +23,11 @@ export function createApp({ store, secret, metaFactory = async () => { throw Obj
       const url = new URL(req.url, 'http://x'), p = url.pathname, m = req.method;
       if (m === 'GET' && p === '/') { res.writeHead(200, { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8' }); return res.end(PAGE); }
       if (!p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+      if (m === 'POST' && p === '/api/cron/tick') { // appelé par un cron externe, authentifié par secret (pas de session)
+        const got = Buffer.from(String(req.headers.authorization || '')), exp = Buffer.from(`Bearer ${cronSecret}`);
+        if (cronSecret.length < 32 || got.length !== exp.length || !timingSafeEqual(got, exp)) return send(res, 401, { error: 'unauthorized' });
+        return send(res, 200, await tick({ store, llmFactory }));
+      }
       if (m !== 'GET' && req.headers['x-requested-with'] !== 'darna') return send(res, 403, { error: 'missing CSRF header' });
 
       if (m === 'POST' && p === '/api/login') {

@@ -4,6 +4,7 @@ import { memoryStore } from './store.js';
 import { hashPassword } from './auth.js';
 import { decrypt } from './crypto.js';
 import { metaClient } from './meta.js';
+import { makeLLM } from './llm.js';
 const env = process.env;
 if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET (>=32 chars) is required');
 const store = env.DATABASE_URL ? await (await import('./store.pg.js')).pgStore(env.DATABASE_URL) : memoryStore();
@@ -15,5 +16,6 @@ const metaFactory = async () => {
   if (!c) throw Object.assign(new Error('Facebook not connected'), { status: 409 });
   return metaClient({ pageId: c.page_id, pageToken: decrypt(c.token_ciphertext) });
 };
-createApp({ store, secret: env.SESSION_SECRET, metaFactory, secureCookie: env.NODE_ENV === 'production' })
+const llmFactory = async () => makeLLM({ onUsage: u => store.addUsage(u) });
+createApp({ store, secret: env.SESSION_SECRET, metaFactory, llmFactory, cronSecret: env.CRON_SECRET || '', secureCookie: env.NODE_ENV === 'production' })
   .listen(env.PORT || 3000, () => console.log('DARNA agents listening on', env.PORT || 3000));
