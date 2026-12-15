@@ -21,14 +21,14 @@ await p.fill('#pw', 'pass-1234'); await p.click('#go');
 await p.waitForSelector('[data-agent="content"]');
 await p.click('[data-agent="content"] button:first-of-type'); // تشغيل
 await p.waitForFunction(() => document.querySelector('[data-agent="content"] .tag').textContent === 'running');
-await p.click('nav button:nth-child(2)'); await p.waitForSelector('[data-content]');
+await p.click('nav button:nth-child(3)'); await p.waitForSelector('[data-content]');
 assert.equal(await p.evaluate(() => window.__xss), undefined, 'XSS executed from content body');
 await p.click('[data-content] button:first-of-type'); // موافقة
 await p.waitForSelector('[data-content] .tag:text("approved")');
 await p.click('[data-content] button:first-of-type'); // نشر
 await p.waitForSelector('[data-content] .tag:text("published")');
 assert.equal(published.length, 1);
-await p.click('nav button:nth-child(7)'); await p.waitForSelector('text=content.published');
+await p.click('nav button:nth-child(8)'); await p.waitForSelector('text=content.published');
 await p.screenshot({ path: process.argv[2] || '/tmp/dashboard.png' });
 await b.close(); srv.close();
 assert.deepEqual(errs, []);

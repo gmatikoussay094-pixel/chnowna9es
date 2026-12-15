@@ -10,7 +10,8 @@ Plateforme séparée de l'app « شنية نقص اليوم؟ » (non modifiée)
 | API + tableau de bord (login, rôles, approbation, publication, audit, coûts) | testé (17 tests + E2E Playwright) avec stockage mémoire et faux Meta |
 | Client Meta Graph API | testé avec faux `fetch` uniquement |
 | Store PostgreSQL + schéma `db/001_init.sql` | **non testé** (pas de serveur Postgres disponible) |
-| OAuth Facebook, chiffrement du token à la connexion | **non implémenté** (le chiffrement AES-GCM existe et est testé) |
+| Connexion de la Page (Facebook Login, token chiffré, statut, déconnexion) | testé avec un faux Graph API ; **jamais essayé avec une vraie app Meta** |
+| Groupe Facebook | **non supporté** : Meta a supprimé l'API Groups (v19, 2024). Workflow manuel prévu, pas encore codé |
 | Exécution planifiée | partielle : POST /api/cron/tick (secret CRON_SECRET) fait produire des brouillons à l’agent Contenu s’il est « running » ; autres agents pas encore planifiés. Testé avec faux LLM |
 | Simulation : génération de personas déterministes | testée ; pas d'interface ni de moteur d'interactions |
 
@@ -22,7 +23,7 @@ Plateforme séparée de l'app « شنية نقص اليوم؟ » (non modifiée)
 
 ## Variables d'environnement (jamais dans le code ni côté navigateur)
 SESSION_SECRET, CRON_SECRET (>=32 car.), DATABASE_URL, TOKEN_ENC_KEY (32 octets base64), OPENAI_API_KEY, OPENAI_MODEL,
-OPENAI_PRICE_IN_PER_M / OPENAI_PRICE_OUT_PER_M (optionnels, pour le coût), META_GRAPH_VERSION,
+OPENAI_PRICE_IN_PER_M / OPENAI_PRICE_OUT_PER_M (optionnels, pour le coût), META_GRAPH_VERSION, META_APP_ID, META_APP_SECRET, META_REDIRECT_URI (=https://<hôte>/api/fb/callback, à déclarer dans l'app Meta), META_PAGE_ID, META_SCOPES (optionnel),
 ADMIN_EMAIL / ADMIN_PASSWORD (premier admin), PGSSL=disable (dev local uniquement).
 
 ## Déploiement

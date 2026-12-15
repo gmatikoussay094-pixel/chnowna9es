@@ -1,7 +1,7 @@
 // Store en mémoire (tests/dev). store.pg.js expose la MÊME interface asynchrone pour PostgreSQL.
 export const KINDS = ['content', 'community', 'marketing', 'support', 'qa', 'analytics'];
 export function memoryStore() {
-  const s = { users: [], agents: KINDS.map(kind => ({ kind, status: 'stopped' })), content: [], inbox: [], usage: [], audit: [], qa: [], metrics: [], seq: 0 };
+  const s = { users: [], agents: KINDS.map(kind => ({ kind, status: 'stopped' })), content: [], inbox: [], usage: [], audit: [], qa: [], metrics: [], fb: null, seq: 0 };
   const id = () => String(++s.seq), now = () => new Date().toISOString();
   return {
     s,
@@ -22,7 +22,9 @@ export function memoryStore() {
     async addQa(r) { const x = { id: id(), created_at: now(), ...r }; s.qa.push(x); return x; },
     async listQa() { return s.qa.map(q => ({ ...q })).reverse(); },
     async upsertMetric(day, metric, value) { const m = s.metrics.find(x => x.day === day && x.metric === metric); m ? (m.value = value) : s.metrics.push({ day, metric, value }); },
-    async getFbConnection() { return null; },
+    async getFbConnection() { return s.fb; },
+    async saveFbConnection(c) { s.fb = { ...c }; },
+    async deleteFbConnection() { s.fb = null; },
     async listMetrics(sinceDay) { return s.metrics.filter(m => m.day >= sinceDay).map(m => ({ ...m })); },
   };
 }

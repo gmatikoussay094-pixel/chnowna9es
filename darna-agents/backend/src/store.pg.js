@@ -29,6 +29,8 @@ export async function pgStore(connectionString) {
     listQa: () => q('SELECT * FROM qa_runs ORDER BY created_at DESC LIMIT 50'),
     upsertMetric: (day, metric, value) => q('INSERT INTO page_metrics(day,metric,value) VALUES($1,$2,$3) ON CONFLICT(day,metric) DO UPDATE SET value=EXCLUDED.value', [day, metric, value]),
     listMetrics: since => q("SELECT to_char(day,'YYYY-MM-DD') AS day,metric,value::float8 AS value FROM page_metrics WHERE day>=$1", [since]),
-    getFbConnection: () => one('SELECT page_id,token_ciphertext FROM fb_connections ORDER BY created_at DESC LIMIT 1'),
+    getFbConnection: () => one('SELECT page_id,page_name,token_ciphertext FROM fb_connections ORDER BY created_at DESC LIMIT 1'),
+    saveFbConnection: c => q('INSERT INTO fb_connections(page_id,page_name,token_ciphertext,scopes,connected_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT(page_id) DO UPDATE SET page_name=EXCLUDED.page_name, token_ciphertext=EXCLUDED.token_ciphertext, scopes=EXCLUDED.scopes, connected_by=EXCLUDED.connected_by', [c.page_id, c.page_name, c.token_ciphertext, c.scopes, c.connected_by]),
+    deleteFbConnection: () => q('DELETE FROM fb_connections'),
   };
 }

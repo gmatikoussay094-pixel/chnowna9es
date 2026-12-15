@@ -14,8 +14,9 @@ if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD && !(await store.findUser(env.ADMIN_EM
 const metaFactory = async () => {
   const c = await store.getFbConnection();
   if (!c) throw Object.assign(new Error('Facebook not connected'), { status: 409 });
-  return metaClient({ pageId: c.page_id, pageToken: decrypt(c.token_ciphertext) });
+  return metaClient({ pageId: c.page_id, pageToken: decrypt(c.token_ciphertext), version: env.META_GRAPH_VERSION });
 };
 const llmFactory = async () => makeLLM({ onUsage: u => store.addUsage(u) });
-createApp({ store, secret: env.SESSION_SECRET, metaFactory, llmFactory, cronSecret: env.CRON_SECRET || '', secureCookie: env.NODE_ENV === 'production' })
+const fb = { appId: env.META_APP_ID, appSecret: env.META_APP_SECRET, redirectUri: env.META_REDIRECT_URI, version: env.META_GRAPH_VERSION, pageId: env.META_PAGE_ID, encKey: env.TOKEN_ENC_KEY, scopes: env.META_SCOPES ? env.META_SCOPES.split(',') : undefined };
+createApp({ store, fb, secret: env.SESSION_SECRET, metaFactory, llmFactory, cronSecret: env.CRON_SECRET || '', secureCookie: env.NODE_ENV === 'production' })
   .listen(env.PORT || 3000, () => console.log('DARNA agents listening on', env.PORT || 3000));

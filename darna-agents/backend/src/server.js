@@ -7,12 +7,14 @@ import { transition } from './approval.js';
 import { weeklyReport, dailyReport } from './agents/analytics.js';
 import { KINDS } from './store.js';
 import { tick } from './runner.js';
+import { buildLoginUrl, completeLogin, fbConfigured } from './fbauth.js';
+import { encrypt } from './crypto.js';
 import { timingSafeEqual } from 'node:crypto';
 
 const PAGE = readFileSync(fileURLToPath(new URL('../dashboard/index.html', import.meta.url)));
 const HEADERS = { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
 
-export function createApp({ store, secret, metaFactory = async () => { throw Object.assign(new Error('Facebook not connected'), { status: 409 }); }, secureCookie = false, cronSecret = '', llmFactory = async () => { throw new Error('OpenAI not configured'); } }) {
+export function createApp({ store, secret, metaFactory = async () => { throw Object.assign(new Error('Facebook not connected'), { status: 409 }); }, secureCookie = false, cronSecret = '', fb = null, llmFactory = async () => { throw new Error('OpenAI not configured'); } }) {
   const attempts = new Map(); // limitation simple des essais de connexion par IP
   const send = (res, code, obj) => { res.writeHead(code, { ...HEADERS, 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
   const body = req => new Promise((ok, ko) => { let d = ''; req.on('data', c => { d += c; if (d.length > 100_000) { ko(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { ko(Object.assign(new Error('bad json'), { status: 400 })); } }); });
@@ -27,6 +29,17 @@ export function createApp({ store, secret, metaFactory = async () => { throw Obj
         const got = Buffer.from(String(req.headers.authorization || '')), exp = Buffer.from(`Bearer ${cronSecret}`);
         if (cronSecret.length < 32 || got.length !== exp.length || !timingSafeEqual(got, exp)) return send(res, 401, { error: 'unauthorized' });
         return send(res, 200, await tick({ store, llmFactory }));
+      }
+      if (m === 'GET' && p === '/api/fb/callback') { // redirection venant de facebook.com : le cookie SameSite=Strict n'est pas envoyé, l'état signé authentifie
+        const back = ok => { res.writeHead(302, { ...HEADERS, Location: `/?fb=${ok ? 'ok' : 'error'}` }); res.end(); };
+        try {
+          if (!fbConfigured(fb)) return back(false);
+          const st = verifySession(url.searchParams.get('state'), secret);
+          if (!st || st.purpose !== 'fb' || st.role !== 'admin' || !url.searchParams.get('code')) { await store.audit('fb.connect_rejected', { reason: 'bad_state_or_code' }); return back(false); }
+          const r = await completeLogin(fb, url.searchParams.get('code'), fb.fetchImpl || fetch);
+          await store.saveFbConnection({ page_id: r.pageId, page_name: r.pageName, token_ciphertext: encrypt(r.pageToken, fb.encKey), scopes: r.scopes, connected_by: st.uid });
+          await store.audit('fb.connected', { page_id: r.pageId, by: st.uid }); return back(true);
+        } catch (e) { await store.audit('fb.connect_failed', { error: e.message }); return back(false); }
       }
       if (m !== 'GET' && req.headers['x-requested-with'] !== 'darna') return send(res, 403, { error: 'missing CSRF header' });
 
@@ -48,6 +61,9 @@ export function createApp({ store, secret, metaFactory = async () => { throw Obj
       if (m === 'GET') {
         requirePerm(sess.role, 'read');
         const day = new Date().toISOString().slice(0, 10), since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+        if (p === '/api/fb/status') { const c = await store.getFbConnection(); return send(res, 200, { configured: fbConfigured(fb), connected: !!c, page_id: c?.page_id ?? null, page_name: c?.page_name ?? null }); }
+        if (p === '/api/fb/login-url') { requirePerm(sess.role, 'fb:connect'); if (!fbConfigured(fb)) return send(res, 501, { error: 'Facebook app not configured on the server' });
+          return send(res, 200, { url: buildLoginUrl(fb, signSession({ uid: sess.uid, role: sess.role, purpose: 'fb' }, secret, 600)) }); }
         if (p === '/api/agents') return send(res, 200, await store.listAgents());
         if (p === '/api/content') return send(res, 200, await store.listContent());
         if (p === '/api/inbox') return send(res, 200, await store.listInbox());
@@ -57,6 +73,7 @@ export function createApp({ store, secret, metaFactory = async () => { throw Obj
         if (p === '/api/analytics') { const mt = await store.listMetrics(since); return send(res, 200, { daily: dailyReport(mt, day), weekly: weeklyReport(mt, day) }); }
         return send(res, 404, { error: 'not found' });
       }
+      if (m === 'POST' && p === '/api/fb/disconnect') { requirePerm(sess.role, 'fb:connect'); await store.deleteFbConnection(); await store.audit('fb.disconnected', { by: sess.uid }); return send(res, 200, {}); }
       let r;
       if (m === 'POST' && (r = /^\/api\/agents\/(\w+)\/(start|pause|stop)$/.exec(p))) {
         requirePerm(sess.role, 'agents:control'); if (!KINDS.includes(r[1])) return send(res, 404, { error: 'unknown agent' });
