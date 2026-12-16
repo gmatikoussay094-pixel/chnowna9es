@@ -1736,6 +1736,28 @@
                 });
             }
 
+            // Category chips mirror the reference form and keep the original select/data values.
+            const categorySelect = document.getElementById('item-category');
+            const categoryPicker = document.querySelector('.heritage-category-picker');
+            if (categorySelect && categoryPicker) {
+                const paintCategory = () => {
+                    categoryPicker.querySelectorAll('[data-category-value]').forEach(button => {
+                        const active = button.dataset.categoryValue === categorySelect.value;
+                        button.classList.toggle('is-selected', active);
+                        button.setAttribute('aria-pressed', String(active));
+                    });
+                };
+                categoryPicker.addEventListener('click', event => {
+                    const button = event.target.closest('[data-category-value]');
+                    if (!button) return;
+                    categorySelect.value = button.dataset.categoryValue;
+                    categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    paintCategory();
+                });
+                categorySelect.addEventListener('change', paintCategory);
+                paintCategory();
+            }
+
             // استرجاع جلسة Appwrite المحفوظة؛ لا نعتمد جلسات أو حسابات localStorage القديمة.
             try {
                 await openLocalDB();
