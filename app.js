@@ -534,6 +534,7 @@
             document.getElementById('app-container')?.classList.remove('hidden');
             updateBudgetDashboard();
             renderGroceryList();
+            window.Chnowan9osTour?.start();
             if (state.currentUser.isGuest) setSyncIndicator('وضع الزائر - البيانات محفوظة في هذا المتصفح فقط', false);
             else if (navigator.onLine) syncCloudNow();
             else setSyncIndicator('دون إنترنت - البيانات محفوظة في الهاتف', false);
