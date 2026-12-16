@@ -58,7 +58,7 @@ function mealPlanner(){
  const select=h('select',{class:'hn-field'});['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'].forEach(x=>select.add(new Option(x,x)));
  const choices=h('div',{class:'hn-choice-grid'});
  mealIdeas.forEach(m=>choices.append(btn('＋ '+m.name,async()=>{data.meals.push({name:m.name,day:select.value,items:m.items});await save();render();},'hn-choice')));
- const make=btn('كوّن قائمة المشتريات من الوجبات',()=>{const needed=[...new Set(data.meals.flatMap(m=>m.items))];if(!needed.length)return showToast('اختار وجبة أو أكثر الأول.','warning');needed.forEach(n=>{if(!state.items.some(x=>x.name.toLowerCase()===n.toLowerCase()))addItem(n,0,'مواد غذائية','essential');});showToast('تضافت المكونات الناقصة للقفة.','success');},'hn-primary');
+ const make=btn('كوّن قائمة المشتريات من الوجبات',()=>{const inPantry=new Set(data.pantry.map(p=>p.name.toLocaleLowerCase()));const needed=[...new Set(data.meals.flatMap(m=>m.items))].filter(n=>!inPantry.has(n.toLocaleLowerCase()));if(!data.meals.length)return showToast('اختار وجبة أو أكثر الأول.','warning');if(!needed.length)return showToast('المكونات الكل موجودة في مخزون الدار.','success');needed.forEach(n=>{if(!state.items.some(x=>x.name.toLowerCase()===n.toLowerCase()))addItem(n,0,'مواد غذائية','essential');});showToast('تضافت المكونات الناقصة للقفة.','success');},'hn-primary');
  dialog('🍲 مخطط وجبات الأسبوع',h('div',{class:'hn-stack'},h('p',{class:'hn-muted',text:'اختار الوجبات حسب أيام الأسبوع، وبعد كوّن قائمة المكونات. القائمة تتفادى تكرار نفس المكوّن.'}),select,choices,h('h3',{text:'برنامجك'}),list,make));render();
 }
 function purchaseLedger(){
@@ -114,6 +114,8 @@ async function initializeForCurrentUser(){
  if(initializedFor===uid)return;
  initializedFor=uid;
  await load();build();
+ const due=data.bills.filter(b=>!b.paid&&b.due&&b.due<=new Date(Date.now()+2*86400000).toISOString().slice(0,10));
+ if(due.length)showToast('عندك '+due.length+' فاتورة تستحق قريب أو فات موعدها.','warning');
 }
 function start(){
  const app=$('app-container');
