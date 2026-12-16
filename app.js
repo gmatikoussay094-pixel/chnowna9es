@@ -674,12 +674,21 @@
          * تحديث حسابات الميزانية وشريط التقدم والتنبيهات
          */
         function updateBudgetDashboard() {
-            const budget = Math.max(0, Number(state.budget) || 0);
+            // الحساب بالمليم الصحيح (1 د.ت = 1000 مليم) لتفادي أخطاء الكسور العشرية.
+            const toMilli = value => {
+                const n = Number(value);
+                return Number.isFinite(n) && n > 0 ? Math.round(n * 1000) : 0;
+            };
+            const fromMilli = value => value / 1000;
+            const budgetMilli = toMilli(state.budget);
             const items = Array.isArray(state.items) ? state.items : [];
-            const money = item => Math.max(0, Number(item?.price) || 0);
-            const spentTotal = items.filter(item => item.purchased).reduce((sum, item) => sum + money(item), 0);
-            const plannedTotal = items.reduce((sum, item) => sum + money(item), 0);
-            const remainingPlanned = budget - plannedTotal;
+            const priceMilli = item => toMilli(item?.price);
+            const spentMilli = items.filter(item => item.purchased).reduce((sum, item) => sum + priceMilli(item), 0);
+            const plannedMilli = items.reduce((sum, item) => sum + priceMilli(item), 0);
+            const remainingMilli = budgetMilli - spentMilli;
+            const spentTotal = fromMilli(spentMilli);
+            const plannedTotal = fromMilli(plannedMilli);
+            const remainingActual = fromMilli(remainingMilli);
 
             const spentEl = document.getElementById('spent-amount');
             const plannedEl = document.getElementById('planned-amount');
@@ -690,29 +699,30 @@
             if (plannedEl) plannedEl.textContent = formatTND(plannedTotal);
 
             if (remainingEl && remainingLabel && remainingCard) {
-                if (budget <= 0) {
+                if (budgetMilli <= 0) {
                     remainingLabel.textContent = 'حدّد ميزانيتك';
                     remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 block';
                     remainingEl.textContent = '—';
                     remainingEl.className = 'text-sm sm:text-lg font-extrabold text-slate-600 dark:text-slate-300 mt-1 block';
                     remainingCard.className = 'bg-slate-50 dark:bg-slate-700/30 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-600 transition-colors';
-                } else if (remainingPlanned < 0) {
-                    remainingLabel.textContent = 'تجاوزت الميزانية';
+                } else if (remainingMilli < 0) {
+                    remainingLabel.textContent = 'تجاوزت المصروفات الميزانية';
                     remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-rose-700 dark:text-rose-300 block';
-                    remainingEl.textContent = '-' + formatTND(Math.abs(remainingPlanned));
+                    remainingEl.textContent = '-' + formatTND(Math.abs(remainingActual));
                     remainingEl.className = 'text-sm sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-1 block';
                     remainingCard.className = 'bg-rose-50 dark:bg-rose-500/15 rounded-2xl p-3 text-center border border-rose-200 dark:border-rose-500/30 transition-colors';
                 } else {
-                    remainingLabel.textContent = 'المتبقي';
+                    remainingLabel.textContent = 'المتبقي من الميزانية';
                     remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 block';
-                    remainingEl.textContent = formatTND(remainingPlanned);
+                    remainingEl.textContent = formatTND(remainingActual);
                     remainingEl.className = 'text-sm sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 block';
                     remainingCard.className = 'bg-emerald-50/80 dark:bg-emerald-500/10 rounded-2xl p-3 text-center border border-emerald-100 dark:border-emerald-500/20 transition-colors';
                 }
             }
 
-            const hasBudget = budget > 0;
-            const percentage = hasBudget ? Math.round((plannedTotal / budget) * 100) : 0;
+            // الاستهلاك الفعلي = ما تم شراؤه فقط، وليس كامل القائمة المخطط لها.
+            const hasBudget = budgetMilli > 0;
+            const percentage = hasBudget ? Math.round((spentMilli / budgetMilli) * 100) : 0;
             const progressBar = document.getElementById('budget-progress-bar');
             const progressText = document.getElementById('budget-percentage-text');
             const alertBox = document.getElementById('budget-alert-box');
@@ -728,16 +738,19 @@
                 progressText.className = 'font-extrabold ' + (!hasBudget ? 'text-slate-500' : percentage > 100 ? 'text-rose-600' : percentage >= 80 ? 'text-amber-600' : 'text-emerald-700');
             }
             if (alertBox && alertIcon && alertText) {
+                const plannedOver = hasBudget && plannedMilli > budgetMilli;
                 alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 ' +
                     (!hasBudget ? 'bg-slate-50 dark:bg-slate-700/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600' :
-                    percentage > 100 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30' :
+                    remainingMilli < 0 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30' :
+                    plannedOver ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30' :
                     percentage >= 80 ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30' :
                     'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/30');
-                alertIcon.textContent = !hasBudget ? '💡' : percentage > 100 ? '🚨' : percentage >= 80 ? '⚠️' : '✨';
-                alertText.textContent = !hasBudget ? 'أدخل ميزانيتك باش نحسبولك المبلغ المتبقي ونسبة الاستهلاك.' :
-                    percentage > 100 ? 'القائمة تجاوزت الميزانية بـ ' + formatTND(plannedTotal - budget) + '. راجع الكماليات والأسعار.' :
-                    percentage >= 80 ? 'استعملت ' + percentage + '% من الميزانية؛ المتبقي ' + formatTND(remainingPlanned) + '.' :
-                    'أمورك مريڨلة! المتبقي بعد القائمة ' + formatTND(remainingPlanned) + '.';
+                alertIcon.textContent = !hasBudget ? '💡' : remainingMilli < 0 ? '🚨' : (plannedOver || percentage >= 80) ? '⚠️' : '✨';
+                alertText.textContent = !hasBudget ? 'أدخل ميزانيتك باش نحسبولك المصروف والمتبقي.' :
+                    remainingMilli < 0 ? 'المصروف الفعلي تجاوز الميزانية بـ ' + formatTND(Math.abs(remainingActual)) + '.' :
+                    plannedOver ? 'مجموع القائمة يفوق الميزانية بـ ' + formatTND(fromMilli(plannedMilli - budgetMilli)) + '؛ موش الكلّ تشرا، راجع القائمة قبل ما تكمل.' :
+                    percentage >= 80 ? 'استهلكت فعلياً ' + percentage + '%؛ المتبقي ' + formatTND(remainingActual) + '.' :
+                    'أمورك مريڨلة! المصروف الفعلي ' + formatTND(spentTotal) + ' والمتبقي ' + formatTND(remainingActual) + '.';
             }
             renderCategoryStats(plannedTotal);
         }
