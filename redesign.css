@@ -157,3 +157,40 @@ button { -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
 }
+
+
+/* Mobile clarity and spacing refinements */
+#app-container .heritage-dashboard-header { isolation:isolate; }
+#app-container .heritage-dashboard-header > div { position:relative; z-index:1; }
+#app-container .heritage-dashboard-header h1,
+#app-container .heritage-dashboard-header h2,
+#app-container .heritage-dashboard-header p,
+#app-container .heritage-dashboard-header label { color:#fff!important; opacity:1!important; }
+#app-container .heritage-dashboard-header .text-white\/70,
+#app-container .heritage-dashboard-header .text-white\/80,
+#app-container .heritage-dashboard-header .text-slate-100 { color:rgba(255,255,255,.9)!important; }
+#app-container .heritage-dashboard-header button { opacity:1!important; }
+#app-container main section { min-width:0; }
+#app-container #budget-progress-bar { min-width:0; }
+#app-container #budget-percentage-text { white-space:nowrap; }
+#app-container #remaining-card { min-width:0; }
+#app-container #home-tools-panel { scroll-margin-top:18px; }
+.hn-section { overflow:hidden; }
+.hn-tools-grid { align-items:stretch; }
+.hn-tool-card { min-width:0; overflow-wrap:anywhere; }
+.hn-tool-card strong { line-height:1.45; }
+.hn-tool-card small { line-height:1.5; }
+.hn-community-card-group { display:contents; }
+.hn-community-overlay .hn-dialog { max-height:min(88dvh,760px); }
+.hn-community-overlay .hn-field { font-size:16px; }
+@media(max-width:480px) {
+  #app-container .heritage-dashboard-header { border-radius:0 0 22px 22px!important; }
+  #app-container .heritage-dashboard-header > div { padding:15px 14px 20px!important; }
+  #app-container main { width:calc(100% - 24px); margin-top:16px!important; }
+  #app-container main section { padding:16px!important; margin-bottom:13px; }
+  .hn-section { padding:16px!important; border-radius:22px!important; }
+  .hn-tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .hn-tool-card { min-height:120px; padding:12px!important; }
+  .hn-tool-icon { font-size:23px; }
+  #heritage-bottom-nav { min-height:64px; }
+}
