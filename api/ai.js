@@ -112,7 +112,7 @@ module.exports = async (req, res) => {
 
     const key = process.env.GEMINI_API_KEY;
     const gatewayKey = process.env.AI_GATEWAY_API_KEY;
-    const token = key || gatewayKey;
+    const token = key || gatewayKey || str(req.headers['x-vercel-oidc-token'], 8192);
     const url = key
       ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
       : 'https://ai-gateway.vercel.sh/v1/chat/completions';
