@@ -1,0 +1,54 @@
+/* Home dashboard refresh — warm Tunisian heritage palette */
+:root{--home-cream:#f6f0e3;--home-paper:#fffdf7;--home-green:#20583f;--home-ink:#24251f;--home-muted:#807b6e;--home-red:#c85d55}
+html,body{background:var(--home-cream)!important;color:var(--home-ink)}
+body{padding-bottom:96px!important}
+#app-container{background:linear-gradient(180deg,#f2eadb 0%,#fbf8ef 36%,#f6f0e3 100%);min-height:100vh}
+.heritage-dashboard-header{position:relative;background:linear-gradient(180deg,#f2eadb 0%,#f6f0e3 100%)!important;color:var(--home-ink)!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:hidden}
+.heritage-dashboard-header:after{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(90deg,rgba(246,240,227,.1),rgba(246,240,227,.45));pointer-events:none}
+.heritage-dashboard-header .max-w-2xl{position:relative;z-index:1;padding-top:24px!important;padding-bottom:18px!important}
+.heritage-dashboard-header .max-w-2xl>div:first-child{border:0!important;margin:0!important;padding:0!important}
+.heritage-dashboard-header .max-w-2xl>div:nth-child(2){display:none!important}
+.heritage-dashboard-header .heritage-medina-art{position:absolute;right:18%;top:35px;width:78%;height:175px;object-fit:contain;object-position:right top;opacity:.82;pointer-events:none}
+#header-user-name{color:#29281f!important;font-size:19px!important}
+.heritage-dashboard-header .max-w-2xl>div:first-child>div:first-child>div:first-child{width:52px!important;height:52px!important;border-radius:50%!important;background:#ead9b9!important;color:#31533d!important;border:2px solid #fff!important;font-size:22px!important}
+.heritage-dashboard-header button{background:rgba(255,253,247,.82)!important;color:#263d30!important;border:1px solid rgba(110,99,72,.13)!important;border-radius:50%!important;width:42px;height:42px;padding:8px!important;justify-content:center;box-shadow:0 4px 14px rgba(75,60,30,.08)}
+.heritage-dashboard-header #logout-btn{display:none!important}
+main.max-w-2xl{margin-top:0!important;padding-left:16px!important;padding-right:16px!important;gap:14px!important;display:flex;flex-direction:column}
+main.max-w-2xl>section{background:var(--home-paper)!important;border:1px solid rgba(126,108,71,.12)!important;border-radius:24px!important;box-shadow:0 8px 24px rgba(81,64,33,.08)!important;padding:16px!important;color:var(--home-ink)!important}
+main.max-w-2xl>section:first-child{position:relative;overflow:hidden;margin-top:0}
+main.max-w-2xl>section:first-child>div:first-child{border:0!important;padding:0 0 12px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}
+main.max-w-2xl>section:first-child>div:first-child>div:first-child p{display:none!important}
+main.max-w-2xl>section:first-child>div:first-child>div:first-child label{color:#5c594e!important;font-size:14px!important}
+#budget-input{font-size:20px!important;color:var(--home-green)!important;font-weight:900!important;width:112px!important}
+main.max-w-2xl>section:first-child>div:first-child>div:last-child{background:#fffdf6!important;border:1px solid #e7dfcd!important;border-radius:16px!important}
+main.max-w-2xl>section:first-child>div:nth-child(2){grid-template-columns:1fr 1fr!important;gap:10px!important;margin:8px 0 14px!important}
+main.max-w-2xl>section:first-child>div:nth-child(2)>div{border-radius:17px!important;padding:12px!important;background:#f8f4e9!important;border:1px solid #eee5d3!important;text-align:right!important}
+#remaining-card{background:#edf3e8!important;border-color:#dce8d7!important}
+#spent-amount{color:var(--home-red)!important}
+#planned-amount{color:#80663b!important}
+#remaining-amount{color:var(--home-green)!important;font-size:22px!important}
+main.max-w-2xl>section:first-child>div:nth-child(3){background:#fffdf7;border:1px solid #eee5d3;border-radius:18px;padding:12px!important}
+#budget-progress-bar{background:linear-gradient(90deg,#245d42,#d8a94d)!important}
+#budget-alert-box{background:#f8f1e5!important;color:#6d5837!important;border-color:#eee1c8!important}
+main.max-w-2xl>section:first-child>div:nth-child(4),main.max-w-2xl>section:first-child>div:nth-child(5){display:none!important}
+#category-stats-panel{display:none!important}
+main.max-w-2xl>section:nth-child(2){padding:12px!important}
+main.max-w-2xl>section:nth-child(2)>div:first-child{margin:0!important}
+main.max-w-2xl>section:nth-child(2)>div:first-child h2{color:var(--home-green)!important}
+#presets-container{max-width:100%}
+#add-item-form{margin-top:10px}
+#add-item-form input,#add-item-form select{background:#fbf8ef!important;border-color:#e9e0cf!important;border-radius:13px!important}
+#add-item-form button[type=submit]{background:var(--home-green)!important;border-radius:15px!important;min-height:48px}
+main.max-w-2xl>section:nth-child(3){padding:15px!important}
+main.max-w-2xl>section:nth-child(3) h2{color:var(--home-ink)!important}
+main.max-w-2xl>section:nth-child(3) h2 span:first-child{display:none!important}
+.filter-btn{border-radius:999px!important;background:#f4efe4!important;color:#665f50!important}
+.filter-btn.active-filter{background:var(--home-green)!important;color:white!important}
+#grocery-list-container>div{background:#fffdf7!important;border:0!important;border-bottom:1px solid #eee7d9!important;border-radius:0!important;box-shadow:none!important;padding:12px 4px!important}
+#heritage-bottom-nav{background:rgba(255,252,244,.96)!important;border-top:1px solid #e9dfca!important;box-shadow:0 -6px 22px rgba(64,51,27,.08)!important;backdrop-filter:blur(16px)}
+.heritage-nav-item{color:#827c6e!important}
+.heritage-nav-item.is-active{color:var(--home-green)!important}
+.heritage-nav-home{color:#8c6b3e!important}
+footer{display:none!important}
+@media(min-width:700px){main.max-w-2xl{max-width:680px!important}.heritage-dashboard-header .max-w-2xl{max-width:680px!important}}
+@media(max-width:420px){main.max-w-2xl{padding-left:12px!important;padding-right:12px!important}main.max-w-2xl>section{padding:13px!important}.heritage-dashboard-header .heritage-medina-art{right:8%;width:90%;opacity:.6}#remaining-amount{font-size:18px!important}}
