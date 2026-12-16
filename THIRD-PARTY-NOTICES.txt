@@ -1,0 +1,20 @@
+Third-party notices / إشعارات المكونات الخارجية
+==================================================
+
+Appwrite Web SDK
+- Version bundled: 17.0.0 (IIFE build, `vendor/appwrite.min.js`).
+- Upstream package/CDN: https://cdn.jsdelivr.net/npm/appwrite@17.0.0
+- License: BSD-3-Clause. The bundled license text is in `vendor/APPWRITE-LICENSE.txt`.
+- Appwrite SDK distribution documentation: https://www.jsdelivr.com/package/npm/appwrite
+
+Tailwind CSS
+- Version used to compile `styles.css`: 3.4.17.
+- The compiled CSS is shipped locally; the runtime Play CDN is not used.
+- Official docs note that the Play CDN is intended for development, not production: https://tailwindcss.com/docs/installation/play-cdn
+- Tailwind CSS is MIT-licensed; the generated stylesheet retains its license banner.
+
+Cairo typeface
+- Variable font family, Arabic and Latin WOFF2 subsets, weights 400–900.
+- Upstream specimen: https://fonts.google.com/specimen/Cairo
+- CSS source used to locate the subsets: https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap
+- License: SIL Open Font License (OFL). The license text is included in `fonts/OFL-Cairo.txt`.
