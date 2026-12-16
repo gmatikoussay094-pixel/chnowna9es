@@ -1,13 +1,14 @@
 {
-  "name": "شنية نقص اليوم؟",
-  "short_name": "شنية نقص اليوم؟",
+  "name": "شنوانقّص؟ — Chnowan9os",
+  "short_name": "Chnowan9os",
+  "description": "إدارة ذكية لقضية الدار والميزانية والمشتريات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff8eb",
-  "theme_color": "#245b40",
+  "background_color": "#f6f7f3",
+  "theme_color": "#143b32",
   "icons": [
     {
       "src": "./icon-192.png",
