@@ -674,81 +674,71 @@
          * تحديث حسابات الميزانية وشريط التقدم والتنبيهات
          */
         function updateBudgetDashboard() {
-            const budget = parseFloat(state.budget) || 0;
-
-            const spentTotal = state.items
-                .filter(item => item.purchased)
-                .reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
-
-            const plannedTotal = state.items
-                .reduce((sum, item) => sum + (parseFloat(item.price) || 0), 0);
-
+            const budget = Math.max(0, Number(state.budget) || 0);
+            const items = Array.isArray(state.items) ? state.items : [];
+            const money = item => Math.max(0, Number(item?.price) || 0);
+            const spentTotal = items.filter(item => item.purchased).reduce((sum, item) => sum + money(item), 0);
+            const plannedTotal = items.reduce((sum, item) => sum + money(item), 0);
             const remainingPlanned = budget - plannedTotal;
 
-            document.getElementById('spent-amount').textContent = formatTND(spentTotal);
-            document.getElementById('planned-amount').textContent = formatTND(plannedTotal);
-
+            const spentEl = document.getElementById('spent-amount');
+            const plannedEl = document.getElementById('planned-amount');
             const remainingEl = document.getElementById('remaining-amount');
             const remainingLabel = document.getElementById('remaining-label');
             const remainingCard = document.getElementById('remaining-card');
+            if (spentEl) spentEl.textContent = formatTND(spentTotal);
+            if (plannedEl) plannedEl.textContent = formatTND(plannedTotal);
 
-            if (remainingPlanned < 0) {
-                remainingLabel.textContent = 'زايد على الميزانية';
-                remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-rose-700 dark:text-rose-300 block';
-                remainingEl.textContent = `-${formatTND(Math.abs(remainingPlanned))}`;
-                remainingEl.className = 'text-sm sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-1 block';
-                remainingCard.className = 'bg-rose-50 dark:bg-rose-500/15 rounded-2xl p-3 text-center border border-rose-200 dark:border-rose-500/30 transition-colors';
-            } else {
-                remainingLabel.textContent = 'المتبقي';
-                remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 block';
-                remainingEl.textContent = formatTND(remainingPlanned);
-                remainingEl.className = 'text-sm sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 block';
-                remainingCard.className = 'bg-emerald-50/80 dark:bg-emerald-500/10 rounded-2xl p-3 text-center border border-emerald-100 dark:border-emerald-500/20 transition-colors';
+            if (remainingEl && remainingLabel && remainingCard) {
+                if (budget <= 0) {
+                    remainingLabel.textContent = 'حدّد ميزانيتك';
+                    remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 block';
+                    remainingEl.textContent = '—';
+                    remainingEl.className = 'text-sm sm:text-lg font-extrabold text-slate-600 dark:text-slate-300 mt-1 block';
+                    remainingCard.className = 'bg-slate-50 dark:bg-slate-700/30 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-600 transition-colors';
+                } else if (remainingPlanned < 0) {
+                    remainingLabel.textContent = 'تجاوزت الميزانية';
+                    remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-rose-700 dark:text-rose-300 block';
+                    remainingEl.textContent = '-' + formatTND(Math.abs(remainingPlanned));
+                    remainingEl.className = 'text-sm sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-1 block';
+                    remainingCard.className = 'bg-rose-50 dark:bg-rose-500/15 rounded-2xl p-3 text-center border border-rose-200 dark:border-rose-500/30 transition-colors';
+                } else {
+                    remainingLabel.textContent = 'المتبقي';
+                    remainingLabel.className = 'text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 block';
+                    remainingEl.textContent = formatTND(remainingPlanned);
+                    remainingEl.className = 'text-sm sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 block';
+                    remainingCard.className = 'bg-emerald-50/80 dark:bg-emerald-500/10 rounded-2xl p-3 text-center border border-emerald-100 dark:border-emerald-500/20 transition-colors';
+                }
             }
 
-            let percentage = 0;
-            if (budget > 0) {
-                percentage = Math.round((plannedTotal / budget) * 100);
-            } else if (plannedTotal > 0) {
-                percentage = 100;
-            }
-
-            const clampedWidth = Math.min(percentage, 100);
+            const hasBudget = budget > 0;
+            const percentage = hasBudget ? Math.round((plannedTotal / budget) * 100) : 0;
             const progressBar = document.getElementById('budget-progress-bar');
             const progressText = document.getElementById('budget-percentage-text');
             const alertBox = document.getElementById('budget-alert-box');
             const alertIcon = document.getElementById('budget-alert-icon');
             const alertText = document.getElementById('budget-alert-text');
-
-            progressBar.style.width = `${clampedWidth}%`;
-            progressText.textContent = `${percentage}%`;
-
-            if (budget === 0 && plannedTotal > 0) {
-                progressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
-                progressText.className = 'text-rose-600 dark:text-rose-400 font-extrabold';
-                alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30';
-                alertIcon.textContent = '💡';
-                alertText.textContent = 'حط ميزانيتك الفوق باش التطبيق يحسبلك قداش يفضلك في الجيب!';
-            } else if (plannedTotal > budget) {
-                progressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
-                progressText.className = 'text-rose-600 dark:text-rose-400 font-extrabold';
-                alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30';
-                alertIcon.textContent = '🚨';
-                alertText.textContent = `رد بالك! القائمة فاتت الميزانية بـ ${formatTND(plannedTotal - budget)}. جرب نقص حاجات "كي يفضل فلوس".`;
-            } else if (percentage >= 80) {
-                progressBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-500';
-                progressText.className = 'text-amber-600 dark:text-amber-400 font-extrabold';
-                alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30';
-                alertIcon.textContent = '⚠️';
-                alertText.textContent = `قربت تكمل الميزانية (${percentage}%)، مزال يفضلك ${formatTND(remainingPlanned)} برك.`;
-            } else {
-                progressBar.className = 'h-full rounded-full bg-blue-600 dark:bg-emerald-500 transition-all duration-500';
-                progressText.className = 'text-blue-700 dark:text-emerald-400 font-extrabold';
-                alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-blue-50 dark:bg-emerald-950/60 text-blue-900 dark:text-emerald-200 border border-blue-200/60 dark:border-emerald-500/30';
-                alertIcon.textContent = '✨';
-                alertText.textContent = `أمورك مريڨلة! مزال يفضلك ${formatTND(remainingPlanned)} حتى كي تقضي القائمة الكل.`;
+            const width = Math.min(percentage, 100);
+            if (progressBar) {
+                progressBar.style.width = (hasBudget ? width : 0) + '%';
+                progressBar.className = 'h-full rounded-full transition-all duration-500 ' + (!hasBudget ? 'bg-slate-300 dark:bg-slate-600' : percentage > 100 ? 'bg-rose-500' : percentage >= 80 ? 'bg-amber-500' : 'bg-emerald-600');
             }
-
+            if (progressText) {
+                progressText.textContent = hasBudget ? percentage + '%' : '—';
+                progressText.className = 'font-extrabold ' + (!hasBudget ? 'text-slate-500' : percentage > 100 ? 'text-rose-600' : percentage >= 80 ? 'text-amber-600' : 'text-emerald-700');
+            }
+            if (alertBox && alertIcon && alertText) {
+                alertBox.className = 'mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 ' +
+                    (!hasBudget ? 'bg-slate-50 dark:bg-slate-700/30 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600' :
+                    percentage > 100 ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/30' :
+                    percentage >= 80 ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30' :
+                    'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/30');
+                alertIcon.textContent = !hasBudget ? '💡' : percentage > 100 ? '🚨' : percentage >= 80 ? '⚠️' : '✨';
+                alertText.textContent = !hasBudget ? 'أدخل ميزانيتك باش نحسبولك المبلغ المتبقي ونسبة الاستهلاك.' :
+                    percentage > 100 ? 'القائمة تجاوزت الميزانية بـ ' + formatTND(plannedTotal - budget) + '. راجع الكماليات والأسعار.' :
+                    percentage >= 80 ? 'استعملت ' + percentage + '% من الميزانية؛ المتبقي ' + formatTND(remainingPlanned) + '.' :
+                    'أمورك مريڨلة! المتبقي بعد القائمة ' + formatTND(remainingPlanned) + '.';
+            }
             renderCategoryStats(plannedTotal);
         }
 
