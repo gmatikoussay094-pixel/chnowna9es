@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شنية نقص اليوم؟ - قضية الدار والميزانية الذكية</title>
+    <meta name="theme-color" content="#20583f">
+    <meta name="description" content="إدارة قضية الدار والميزانية والمشتريات">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css?v=heritage-6">
+    <link rel="stylesheet" href="./fonts.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        /* إخفاء أسهم الزيادة والنقصان في حقول الأرقام لمظهر أنظف */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* شريط تمرير أنيق للأزرار السريعة */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen pb-16 transition-colors duration-300">
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- نافذة التأكيد المخصصة (Custom Confirm Modal) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 dark:border-slate-800 transform transition-all">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-center text-slate-900 dark:text-white mb-2">تأكيد العملية</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 text-center mb-6 leading-relaxed">متأكد تحب تكمل العملية هاذي؟</p>
+            <div class="flex gap-3">
+                <button id="confirm-cancel-btn" type="button" class="flex-1 py-3 px-4 rounded-2xl font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+                    إلغاء
+                </button>
+                <button id="confirm-ok-btn" type="button" class="flex-1 py-3 px-4 rounded-2xl font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition shadow-md shadow-rose-600/20">
+                    نعم، متأكد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- شاشة تسجيل الدخول وإنشاء حساب (Authentication Screen)       -->
+    <!-- ========================================================= -->
+    <section id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/60 text-slate-800 dark:text-slate-100 relative transition-colors duration-300">
+
+        <!-- زر تبديل الثيم العائم في شاشة الدخول -->
+        <button type="button" id="auth-theme-toggle" aria-label="تبديل المظهر" class="fixed top-4 left-4 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 px-3.5 py-2 rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-2 text-xs font-extrabold">
+            <span class="theme-icon-sun hidden dark:inline">☀️</span>
+            <span class="theme-icon-moon inline dark:hidden">🌙</span>
+            <span class="theme-label">الوضع الليلي</span>
+        </button>
+
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+            <!-- رأس بطاقة التسجيل -->
+            <div class="bg-gradient-to-l from-blue-900 via-blue-800 to-indigo-800 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 p-6 text-center text-white relative overflow-hidden border-b border-transparent dark:border-emerald-500/20">
+                <div class="auth-heritage-art">
+                    <img src="./assets/reference/login-heritage.jpg" alt="زيت زيتون تونسي وقفة سوق تقليدية داخل قوس معماري تونسي" width="280" height="270" fetchpriority="high">
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">شنية نقص اليوم؟</h1>
+                <p class="text-blue-100 dark:text-emerald-200/80 text-xs sm:text-sm mt-1">قضية الدار والميزانية الذكية بالدينار التونسي</p>
+            </div>
+
+            <div class="p-6 sm:p-7">
+                <!-- أزرار التبديل بين تسجيل الدخول وإنشاء حساب -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl mb-6">
+                    <button type="button" id="tab-login" class="auth-tab-btn py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-blue-700 dark:text-emerald-400 shadow-sm transition">
+                        تسجيل الدخول
+                    </button>
+                    <button type="button" id="tab-signup" class="auth-tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">
+                        حساب جديد
+                    </button>
+                </div>
+
+                <!-- نموذج تسجيل الدخول -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-identifier" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">البريد الإلكتروني</label>
+                        <input
+                            type="email"
+                            id="login-identifier"
+                            required
+                            autocomplete="username"
+                            placeholder="name@example.com"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">كلمة السر</label>
+                        <input
+                            type="password"
+                            id="login-password"
+                            required
+                            placeholder="••••••••"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-700/25 dark:shadow-emerald-600/25 transition text-sm">
+                        ادخل لحسابك
+                    </button>
+                </form>
+
+                <!-- نموذج إنشاء حساب جديد -->
+                <form id="signup-form" class="space-y-3.5 hidden">
+                    <div>
+                        <label for="signup-name" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الاسم واللقب (أو اسم الدار)</label>
+                        <input
+                            type="text"
+                            id="signup-name"
+                            required
+                            placeholder="مثلاً: دار سي محمد / أميرة"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+                    <div>
+                        <label for="signup-identifier" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">البريد الإلكتروني</label>
+                        <input
+                            type="email"
+                            id="signup-identifier"
+                            required
+                            autocomplete="email"
+                            placeholder="name@example.com"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+                    <div>
+                        <label for="signup-password" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كلمة السر</label>
+                        <input
+                            type="password"
+                            id="signup-password"
+                            required
+                            minlength="10"
+                            autocomplete="new-password"
+                            placeholder="اختر كلمة سر (10 أحرف، فيها حروف وأرقام)"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-700/25 dark:shadow-emerald-600/25 transition text-sm">
+                        اصنع حساب جديد وابدأ
+                    </button>
+                </form>
+
+                <!-- فاصل الدخول السريع -->
+                <div class="relative my-5">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
+                    </div>
+                    <div class="relative flex justify-center text-xs">
+                        <span class="px-3 bg-white dark:bg-slate-900 text-slate-400 font-bold">أو جرب التطبيق مباشرة</span>
+                    </div>
+                </div>
+
+                <!-- زر الدخول كزائر -->
+                <button type="button" id="guest-login-btn" class="w-full bg-sky-50 hover:bg-sky-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 active:scale-95 text-blue-900 dark:text-amber-300 border border-sky-200 dark:border-amber-500/30 font-bold py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2 text-sm">
+                    <span>⚡</span>
+                    <span>الدخول كزائر</span>
+                </button>
+                <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-2">وضع الزائر يحفظ البيانات في هذا المتصفح فقط، ولا يزامنها مع السحابة.</p>
+            </div>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-xs mt-5 font-medium">كل حساب يحفظ قائمته وميزانيته بصفة مستقلة وآمنة 🔒</p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- حاوية التطبيق الرئيسي (Main App Container)                  -->
+    <!-- ========================================================= -->
+    <div id="app-container" class="hidden">
+        <!-- الهيدر الرئيسي -->
+        <header class="heritage-dashboard-header bg-gradient-to-l from-blue-950 via-blue-900 to-indigo-800 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-950 text-white shadow-xl rounded-b-3xl border-b border-transparent dark:border-emerald-500/20 transition-colors duration-300">
+            <img class="heritage-medina-art" src="./assets/reference/medina-skyline.jpg" alt="" aria-hidden="true" width="350" height="206" loading="lazy">
+            <div class="max-w-2xl mx-auto px-4 pt-5 pb-8">
+                <!-- شريط المستخدم، تبديل الثيم، وتسجيل الخروج -->
+                <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/15 dark:border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-sky-400/20 dark:bg-amber-400/15 border border-sky-300/40 dark:border-amber-400/30 flex items-center justify-center text-sky-200 dark:text-amber-300 font-extrabold text-xs">
+                            👤
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-blue-200 dark:text-slate-400 block leading-none">مرحباً بيك،</span>
+                            <span id="header-user-name" class="text-xs sm:text-sm font-extrabold text-white">زائر</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- زر النسخ الاحتياطي والاسترجاع -->
+                        <button type="button" id="open-backup-btn" title="النسخ الاحتياطي والاسترجاع" class="bg-white/15 hover:bg-white/25 dark:bg-slate-800/90 dark:hover:bg-slate-800 active:scale-95 text-white border border-white/25 dark:border-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
+                            <span>💾</span>
+                            <span class="hidden sm:inline">حفظ/استرجاع</span>
+                        </button>
+
+                        <!-- زر التبديل الفوري بين الوضع النهاري والليلي -->
+                        <button type="button" id="theme-toggle-btn" aria-label="تبديل المظهر" class="bg-white/15 hover:bg-white/25 dark:bg-slate-800/90 dark:hover:bg-slate-800 active:scale-95 text-white dark:text-amber-300 border border-white/25 dark:border-amber-400/30 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                            <span class="theme-icon-sun hidden dark:inline text-sm">☀️</span>
+                            <span class="theme-icon-moon inline dark:hidden text-sm">🌙</span>
+                            <span class="theme-label">ليلي</span>
+                        </button>
+
+                        <!-- زر تسجيل الخروج -->
+                        <button type="button" id="logout-btn" class="bg-white/10 hover:bg-rose-500/85 active:scale-95 text-white border border-white/20 dark:border-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            <span class="hidden sm:inline">خروج</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- عنوان التطبيق -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 dark:bg-emerald-500/15 backdrop-blur-md flex items-center justify-center border border-white/20 dark:border-emerald-400/30 shadow-inner">
+                            <svg class="w-7 h-7 text-sky-300 dark:text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                                شنية نقص اليوم؟
+                            </h1>
+                            <p class="text-blue-100 dark:text-emerald-200/80 text-xs sm:text-sm font-medium mt-0.5">
+                                نظّم قضية الدار وراقب مصروفك بالمليم
+                            </p>
+                        </div>
+                    </div>
+                    <span class="bg-sky-400/20 dark:bg-amber-400/15 text-sky-100 dark:text-amber-300 border border-sky-300/30 dark:border-amber-400/30 text-xs font-bold px-3 py-1.5 rounded-full">
+                        د.ت / TND
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="max-w-2xl mx-auto px-4 -mt-5 space-y-5">
+
+            <!-- 1. بطاقة لوحة الميزانية (Budget Dashboard Card) -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-300">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <label for="budget-input" class="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider block">
+                            الميزانية المرصودة للقضية
+                        </label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">قداش حاط فلوس في جيبك اليوم؟</p>
+                    </div>
+                    <div class="relative flex items-center bg-slate-50 dark:bg-slate-800/80 border-2 border-blue-200 dark:border-emerald-500/40 focus-within:border-blue-600 dark:focus-within:border-emerald-400 rounded-2xl px-3.5 py-2 transition">
+                        <input
+                            type="number"
+                            id="budget-input"
+                            step="0.100"
+                            min="0"
+                            value="0.000"
+                            aria-label="الميزانية بالدينار التونسي"
+                            class="w-28 sm:w-32 bg-transparent text-left font-extrabold text-xl text-blue-900 dark:text-emerald-400 focus:outline-none"
+                            dir="ltr"
+                        >
+                        <span class="text-sm font-bold text-blue-700 dark:text-amber-300 mr-2 select-none">د.ت</span>
+                    </div>
+                </div>
+
+                <!-- بطاقات الأرقام الثلاثة -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4 my-4">
+                    <!-- المصروف الفعلي (اللي تقضى) -->
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-800">
+                        <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 block">اللي تشرا</span>
+                        <span id="spent-amount" class="text-sm sm:text-lg font-extrabold text-slate-800 dark:text-white mt-1 block" dir="ltr">0.000 د.ت</span>
+                    </div>
+                    <!-- مجموع القائمة الكل -->
+                    <div class="bg-blue-50/70 dark:bg-amber-500/10 rounded-2xl p-3 text-center border border-blue-100 dark:border-amber-500/20">
+                        <span class="text-[11px] sm:text-xs font-semibold text-blue-800 dark:text-amber-300 block">مجموع القائمة</span>
+                        <span id="planned-amount" class="text-sm sm:text-lg font-extrabold text-blue-700 dark:text-amber-400 mt-1 block" dir="ltr">0.000 د.ت</span>
+                    </div>
+                    <!-- المتبقي في الجيب -->
+                    <div id="remaining-card" class="bg-emerald-50/80 dark:bg-emerald-500/10 rounded-2xl p-3 text-center border border-emerald-100 dark:border-emerald-500/20 transition-colors">
+                        <span id="remaining-label" class="text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 block">المتبقي</span>
+                        <span id="remaining-amount" class="text-sm sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 block" dir="ltr">0.000 د.ت</span>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم الذكي -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs font-bold">
+                        <span class="text-slate-600 dark:text-slate-300">نسبة استهلاك الميزانية</span>
+                        <span id="budget-percentage-text" class="text-blue-700 dark:text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                        <div id="budget-progress-bar" class="h-full rounded-full bg-blue-600 dark:bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- رسالة التنبيه الذكية بالدارجة التونسية -->
+                <div id="budget-alert-box" class="mt-3.5 rounded-2xl p-3 text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-blue-50 dark:bg-emerald-950/60 text-blue-900 dark:text-emerald-200 border border-blue-200/60 dark:border-emerald-500/30 transition-all">
+                    <span id="budget-alert-icon" class="text-lg">👍</span>
+                    <p id="budget-alert-text">أمورك مريڨلة! ميزانيتك تكفي وتوفي لقضيتك.</p>
+                </div>
+
+                <!-- أزرار الإجراءات السريعة للميزانية: إحصائيات التصنيف + مشاركة واتساب -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" id="toggle-stats-btn" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-800 dark:text-slate-200 font-bold py-2.5 px-4 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                        <span>📊</span>
+                        <span>إحصائيات المصروف حسب التصنيف</span>
+                    </button>
+                    <button type="button" id="whatsapp-share-btn" class="bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white font-bold py-2.5 px-4 rounded-2xl shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                        </svg>
+                        <span>ابعث القائمة على واتساب</span>
+                    </button>
+                </div>
+
+                <!-- شريط الأدوات الذكية الإضافية (حاسبة الصرف + تصدير كصورة + القوالب) -->
+                <div class="grid grid-cols-3 gap-2 mt-2.5">
+                    <button type="button" id="open-change-calc-btn" class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 border border-indigo-200/70 dark:border-indigo-500/30 active:scale-95 text-indigo-800 dark:text-indigo-300 font-bold py-2.5 px-2.5 rounded-2xl transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs">
+                        <span class="text-base">💵</span>
+                        <span>قداش نرجّع صرف؟</span>
+                    </button>
+                    <button type="button" id="open-export-img-btn" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-200/70 dark:border-amber-500/30 active:scale-95 text-amber-800 dark:text-amber-300 font-bold py-2.5 px-2.5 rounded-2xl transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs">
+                        <span class="text-base">🖼️</span>
+                        <span>تصدير كصورة</span>
+                    </button>
+                    <button type="button" id="open-templates-btn" class="bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-200/70 dark:border-emerald-500/30 active:scale-95 text-emerald-800 dark:text-emerald-300 font-bold py-2.5 px-2.5 rounded-2xl transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-[11px] sm:text-xs">
+                        <span class="text-base">📑</span>
+                        <span>القوائم الجاهزة</span>
+                    </button>
+                </div>
+
+                <!-- لوحة إحصائيات المصروف حسب التصنيف (قابلة للفتح والطي) -->
+                <div id="category-stats-panel" class="hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
+                            <span>📈</span>
+                            <span>توزيع المصروف حسب التصنيف</span>
+                        </h3>
+                        <span class="text-[11px] font-bold text-slate-400">من مجموع القائمة</span>
+                    </div>
+                    <div id="category-stats-list" class="space-y-2.5">
+                        <!-- يتم توليد أشرطة الإحصائيات هنا -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. قسم الإضافة السريعة والأزرار الجاهزة (Add Item & Quick Presets) -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-300">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-6 bg-blue-600 dark:bg-emerald-500 rounded-full inline-block"></span>
+                        زيد حاجة للقفة
+                    </h2>
+                    <button id="load-template-btn" type="button" class="text-xs font-bold text-blue-700 dark:text-amber-300 bg-blue-50 dark:bg-amber-500/15 hover:bg-blue-100 dark:hover:bg-amber-500/25 border border-transparent dark:border-amber-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                        <span>📋</span>
+                        <span>قوالب القضية</span>
+                    </button>
+                </div>
+
+                <!-- شريط الاختصارات التونسية السريعة -->
+                <div class="mb-4">
+                    <span class="text-[11px] font-bold text-slate-400 block mb-2">إضافة بلمسة واحدة (تنجم تبدل السوم من بعد):</span>
+                    <div id="presets-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- يتم توليد الأزرار عبر JS -->
+                    </div>
+                </div>
+
+                <!-- نموذج إضافة منتج مخصص -->
+                <form id="add-item-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <!-- اسم السلعة -->
+                    <div class="sm:col-span-5">
+                        <label for="item-name" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">شنية الحاجة؟</label>
+                        <input
+                            type="text"
+                            id="item-name"
+                            required
+                            placeholder="مثلاً: 2 لتر حليب، بطاطا..."
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+
+                    <!-- السوم التقديري بالدينار -->
+                    <div class="sm:col-span-3">
+                        <label for="item-price" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">السوم (د.ت)</label>
+                        <input
+                            type="number"
+                            id="item-price"
+                            step="0.050"
+                            min="0"
+                            placeholder="0.000"
+                            dir="ltr"
+                            class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-left text-slate-800 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600 dark:focus:border-emerald-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-emerald-500/20 transition"
+                        >
+                    </div>
+
+                    <!-- التصنيف -->
+                    <div class="sm:col-span-4">
+                        <label for="item-category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">التصنيف</label>
+                        <div class="heritage-category-picker" role="group" aria-label="اختار تصنيف السلعة">
+                            <button type="button" class="heritage-category-btn is-selected" data-category-value="مواد غذائية" aria-pressed="true"><span class="heritage-category-symbol" aria-hidden="true">▣</span><span>مواد غذائية</span></button>
+                            <button type="button" class="heritage-category-btn" data-category-value="خضرة وغلة" aria-pressed="false"><span class="heritage-category-symbol" aria-hidden="true">❋</span><span>خضرة وغلة</span></button>
+                            <button type="button" class="heritage-category-btn" data-category-value="لحوم وأجبان" aria-pressed="false"><span class="heritage-category-symbol" aria-hidden="true">◈</span><span>لحوم وأجبان</span></button>
+                            <button type="button" class="heritage-category-btn" data-category-value="منظفات" aria-pressed="false"><span class="heritage-category-symbol" aria-hidden="true">♧</span><span>منظفات</span></button>
+                            <button type="button" class="heritage-category-btn" data-category-value="أخرى" aria-pressed="false"><span class="heritage-category-symbol" aria-hidden="true">•••</span><span>أخرى</span></button>
+                        </div>
+                        <select
+                            id="item-category"
+                            class="heritage-category-native"
+                            aria-label="تصنيف السلعة"
+                        >
+                            <option value="مواد غذائية">🥫 مواد غذائية</option>
+                            <option value="خضرة وغلة">🥬 خضرة وغلة</option>
+                            <option value="لحوم وأجبان">🍗 لحوم وأجبان</option>
+                            <option value="منظفات">🧼 منظفات</option>
+                            <option value="أخرى">📦 أخرى</option>
+                        </select>
+                    </div>
+
+                    <!-- الأولوية -->
+                    <div class="sm:col-span-7 flex items-center gap-2">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="item-priority" value="essential" checked class="peer sr-only">
+                            <div class="text-center py-2.5 px-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-500/15 peer-checked:text-rose-700 dark:peer-checked:text-rose-300 transition">
+                                🔴 ضروري
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="item-priority" value="optional" class="peer sr-only">
+                            <div class="text-center py-2.5 px-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-500/15 peer-checked:text-amber-700 dark:peer-checked:text-amber-300 transition">
+                                🟡 كي يفضل فلوس
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- زر الإضافة -->
+                    <div class="sm:col-span-5">
+                        <button type="submit" class="w-full h-full bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-bold py-2.5 px-5 rounded-2xl shadow-md shadow-blue-700/20 dark:shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>زيد للقفة</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 3. قائمة القضية والفلاتر (Grocery List & Filters) -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-300">
+                <!-- رأس القائمة وأزرار الترتيب والتنظيف -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-2 h-6 bg-amber-500 rounded-full inline-block"></span>
+                            قائمة القضية
+                        </h2>
+                        <span id="items-count-badge" class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="sort-priority-btn" type="button" title="ترتيب الضروري الأول" class="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                            <span>⇅</span>
+                            <span>رتّب بالأولوية</span>
+                        </button>
+                        <button id="clear-purchased-btn" type="button" class="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 px-3 py-1.5 rounded-xl transition">
+                            فسّخ اللي تشرا
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار الفلترة -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+                    <button type="button" data-filter="all" class="filter-btn active-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-700 dark:bg-emerald-600 text-white transition whitespace-nowrap">
+                        الكل
+                    </button>
+                    <button type="button" data-filter="essential" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap">
+                        🔴 الضروري برك
+                    </button>
+                    <button type="button" data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap">
+                        ⏳ مزال ما تشراش
+                    </button>
+                    <button type="button" data-filter="purchased" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition whitespace-nowrap">
+                        ✅ اللي تقضى
+                    </button>
+                </div>
+
+                <!-- حاوية العناصر -->
+                <div id="grocery-list-container" class="space-y-2.5">
+                    <!-- يتم توليد العناصر ديناميكياً هنا -->
+                </div>
+
+                <!-- حالة القائمة الفارغة -->
+                <div id="empty-state" class="hidden text-center py-10 px-4">
+                    <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
+                        🧺
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-700 dark:text-slate-200 mb-1">قفتك فارغة توا!</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                        اكتب الحاجات اللي ناقصة الدار الفوق، وإلا انزل على زر <strong>"قوالب القضية"</strong> باش تبدا في ثانية.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <nav id="heritage-bottom-nav" class="heritage-bottom-nav" aria-label="التنقل الرئيسي">
+            <a href="#grocery-list-container" data-nav="basket" class="heritage-nav-item is-active">
+                <span class="heritage-nav-icon" aria-hidden="true">▣</span><span>القفة</span>
+            </a>
+            <button type="button" data-nav="templates" class="heritage-nav-item">
+                <span class="heritage-nav-icon" aria-hidden="true">▤</span><span>القوالب</span>
+            </button>
+            <a href="#app-container" data-nav="home" class="heritage-nav-item heritage-nav-home">
+                <span class="heritage-nav-icon" aria-hidden="true">⌂</span><span>الرئيسية</span>
+            </a>
+            <a href="#budget-input" data-nav="account" class="heritage-nav-item">
+                <span class="heritage-nav-icon" aria-hidden="true">▦</span><span>الحساب</span>
+            </a>
+            <button type="button" data-nav="more" class="heritage-nav-item">
+                <span class="heritage-nav-icon" aria-hidden="true">⋯</span><span>المزيد</span>
+            </button>
+        </nav>
+
+        <!-- فوتر بسيط -->
+        <footer class="max-w-2xl mx-auto px-4 mt-8 text-center text-xs text-slate-400 dark:text-slate-500 font-medium">
+            <p>تطبيق "شنية نقص اليوم؟" — معطياتك محفوظة تلقائياً على تليفونك 🔒</p>
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نافذة 1: القوائم الجاهزة القابلة لإعادة الاستعمال (Templates) -->
+    <!-- ========================================================= -->
+    <div id="templates-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xl">📑</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">القوائم الجاهزة (Templates)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">هبط قضية كاملة بضغطة زر أو احفظ قائمتك الحالية</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="templates-modal" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- حفظ القائمة الحالية كقالب جديد -->
+                <div class="bg-blue-50/70 dark:bg-slate-800/80 border border-blue-200/70 dark:border-slate-700 rounded-2xl p-4">
+                    <label for="new-template-name" class="block text-xs font-extrabold text-blue-900 dark:text-emerald-300 mb-2">💾 احفظ قائمتك الحالية كقالب جديد:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-template-name" placeholder="مثلاً: قضية رمضان، مستلزمات الصغار..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-blue-600 dark:focus:border-emerald-500">
+                        <button type="button" id="save-current-template-btn" class="bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl transition whitespace-nowrap">
+                            حفظ القالب
+                        </button>
+                    </div>
+                </div>
+
+                <!-- قائمة القوالب الجاهزة والمحفوظة -->
+                <div>
+                    <h4 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2.5">اختر قائمة لإضافتها لقفتك:</h4>
+                    <div id="templates-list-container" class="space-y-2.5">
+                        <!-- يتم توليد القوالب ديناميكياً -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نافذة 2: حاسبة "قداش نرجّع صرف؟" (Smart Change Calculator)   -->
+    <!-- ========================================================= -->
+    <div id="change-calc-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xl">💵</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">قداش نرجّع صرف؟</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">احسب الباقي قدام الكاسير بالمليم</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="change-calc-modal" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <!-- اختيار مصدر الحساب (المشتريات المؤشرة أو كل القائمة) -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+                    <button type="button" id="calc-mode-spent" class="calc-mode-btn py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-700 dark:text-emerald-400 shadow-sm transition">
+                        اللي تشرا برك
+                    </button>
+                    <button type="button" id="calc-mode-all" class="calc-mode-btn py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">
+                        مجموع القائمة الكل
+                    </button>
+                </div>
+
+                <!-- عرض مجموع الفاتورة -->
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5 flex items-center justify-between border border-slate-200/70 dark:border-slate-700">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">مجموع الحساب المطلوب:</span>
+                    <span id="calc-bill-total" class="text-lg font-extrabold text-slate-900 dark:text-white" dir="ltr">0.000 د.ت</span>
+                </div>
+
+                <!-- إدخال المبلغ المدفوع -->
+                <div>
+                    <label for="calc-paid-input" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">قداش مدّيت للكاسير؟ (د.ت)</label>
+                    <div class="flex items-center bg-white dark:bg-slate-800 border-2 border-indigo-200 dark:border-indigo-500/40 focus-within:border-indigo-600 rounded-2xl px-4 py-2.5">
+                        <input type="number" id="calc-paid-input" step="0.100" min="0" placeholder="0.000" dir="ltr" class="w-full bg-transparent text-left text-xl font-extrabold text-indigo-900 dark:text-amber-300 focus:outline-none">
+                        <span class="text-sm font-bold text-indigo-700 dark:text-amber-300 mr-2">د.ت</span>
+                    </div>
+                </div>
+
+                <!-- أزرار سريعة للأوراق النقدية التونسية -->
+                <div>
+                    <span class="text-[11px] font-bold text-slate-400 block mb-1.5">أوراق نقدية تونسية سريعة:</span>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" data-note="5" class="tnd-note-btn bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 font-extrabold py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 transition">5 د.ت</button>
+                        <button type="button" data-note="10" class="tnd-note-btn bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 font-extrabold py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 transition">10 د.ت</button>
+                        <button type="button" data-note="20" class="tnd-note-btn bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 font-extrabold py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 transition">20 د.ت</button>
+                        <button type="button" data-note="30" class="tnd-note-btn bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 font-extrabold py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 transition">30 د.ت</button>
+                        <button type="button" data-note="50" class="tnd-note-btn bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 font-extrabold py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 transition">50 د.ت</button>
+                    </div>
+                </div>
+
+                <!-- نتيجة الصرف المتبقي -->
+                <div id="calc-result-box" class="rounded-2xl p-4 text-center bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 transition-all">
+                    <span id="calc-result-label" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 block">لازم يرجّعلك صرف:</span>
+                    <span id="calc-result-amount" class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1 block" dir="ltr">0.000 د.ت</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نافذة 3: تصدير القائمة كصورة أنيقة (Export as Image PNG)    -->
+    <!-- ========================================================= -->
+    <div id="export-img-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center text-xl">🖼️</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">تصدير القائمة كصورة</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">بطاقة مرتبة وجاهزة للإرسال أو الطباعة</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="export-img-modal" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 flex flex-col items-center gap-4">
+                <div class="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-inner bg-slate-100 dark:bg-slate-950 flex justify-center">
+                    <img id="exported-preview-img" alt="معاينة قائمة القضية" class="max-w-full h-auto block">
+                </div>
+                <canvas id="export-canvas" class="hidden"></canvas>
+                <button type="button" id="download-png-btn" class="w-full bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <span>⬇️</span>
+                    <span>تحميل الصورة (PNG)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نافذة 4: النسخ الاحتياطي والاسترجاع (Backup & Restore)      -->
+    <!-- ========================================================= -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 flex items-center justify-center text-xl">💾</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">النسخ الاحتياطي والاسترجاع</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">انقل بياناتك وقوالبك لأي جهاز آخر بسهولة</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="backup-modal" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <!-- تصدير نسخة احتياطية -->
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700 space-y-2.5">
+                    <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">1. حفظ نسخة احتياطية (Export)</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">يخرجلك ملف JSON فيه قائمتك، ميزانيتك، قوالبك المحفوظة، وسجل مقارنة الأسعار.</p>
+                    <button type="button" id="export-backup-btn" class="w-full bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-95 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs sm:text-sm flex items-center justify-center gap-2">
+                        <span>📤</span>
+                        <span>تحميل ملف النسخة الاحتياطية</span>
+                    </button>
+                </div>
+
+                <!-- استرجاع نسخة احتياطية -->
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700 space-y-2.5">
+                    <h4 class="text-sm font-extrabold text-slate-800 dark:text-white">2. استرجاع معطيات سابقة (Import)</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">اختار ملف نسخة احتياطية (.json) محفوظ عندك باش ترجع معطياتك فوراً.</p>
+                    <input type="file" id="import-backup-file" accept=".json,application/json" class="hidden">
+                    <button type="button" id="trigger-import-btn" class="w-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 active:scale-95 text-slate-800 dark:text-white font-bold py-2.5 px-4 rounded-xl transition text-xs sm:text-sm flex items-center justify-center gap-2">
+                        <span>📥</span>
+                        <span>اختيار ملف واسترجاع البيانات</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./vendor/appwrite.min.js"></script>
+    <script src="./app.js"></script>
+    <script src="./google-login.js"></script>
+    <script src="./features.js"></script>
+    <script src="./lang.js"></script>
+    <script src="./security.js"></script>
+    <script src="./extras.js"></script>
+</body>
+</html>
