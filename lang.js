@@ -4,8 +4,8 @@
 (() => {
 const T = [
 // العناوين والدخول
-['شنية نقص اليوم؟','Qu’est-ce qui manque aujourd’hui ?','What’s missing today?','ناقص إيه النهارده؟'],
-['شنية نقص اليوم؟ - قضية الدار والميزانية الذكية','Qu’est-ce qui manque ? Courses et budget','What’s missing? Groceries & budget','ناقص إيه النهارده؟ - طلبات البيت والميزانية'],
+['شنوانقّص؟','Chnowan9os','Chnowan9os','شنوانقّص؟'],
+['شنوانقّص؟ | قضية الدار والميزانية الذكية','Chnowan9os | Courses et budget','Chnowan9os | Groceries & budget','شنوانقّص؟ | طلبات البيت والميزانية'],
 ['إدارة قضية الدار والميزانية والمشتريات','Gestion des courses et du budget du foyer','Manage household groceries and budget','إدارة طلبات البيت والميزانية والمشتريات'],
 ['قضية الدار والميزانية الذكية بالدينار التونسي','Courses et budget intelligent en dinar tunisien','Smart grocery budget in Tunisian dinars','طلبات البيت وميزانية ذكية بالدينار التونسي'],
 ['تأكيد العملية','Confirmation','Please confirm','تأكيد العملية'],
