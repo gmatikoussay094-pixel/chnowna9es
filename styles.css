@@ -489,3 +489,31 @@ body{background:var(--tn-paper)!important;color:#282d26;font-family:"Cairo",syst
   #auth-screen>div{max-width:530px!important}
   #auth-screen .auth-heritage-art{height:300px!important;max-height:300px!important}
 }
+
+/* Final login-art fix: show the complete supplied illustration and avoid stale cropped rendering. */
+#auth-screen .auth-heritage-art{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:clamp(280px,78vw,350px)!important;
+  max-height:350px!important;
+  margin:0 auto 14px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#f7ecd8!important;
+}
+#auth-screen .auth-heritage-art img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  opacity:1!important;
+  visibility:visible!important;
+  background:transparent!important;
+}
+@media(min-width:900px){
+  #auth-screen .auth-heritage-art{height:360px!important;max-height:360px!important}
+}
