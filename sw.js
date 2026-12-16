@@ -1,8 +1,8 @@
-const CACHE_NAME = 'chnowan9os-shell-v23';
+const CACHE_NAME = 'chnowan9os-shell-v24';
 const CACHE_PREFIX = 'chnowan9os-shell-';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css', './app.js', './lang.js', './features.js',
-  './google-login.js', './security.js', './extras.js', './home-tools.js', './home-tools.css', './fonts.css', './icon.svg', './icon-192.png', './icon-512.png',
+  './google-login.js', './security.js', './extras.js', './home-tools.js', './community-features.js', './home-tools.css', './fonts.css', './icon.svg', './icon-192.png', './icon-512.png',
   './assets/reference/login-heritage.jpg', './assets/reference/medina-skyline.jpg',
   './vendor/appwrite.min.js', './fonts/cairo-arabic.woff2', './fonts/cairo-latin.woff2'
 ];
