@@ -1,8 +1,9 @@
-const CACHE_NAME = 'chnia-n9os-shell-v15';
+const CACHE_NAME = 'chnia-n9os-shell-v16';
 const CACHE_PREFIX = 'chnia-n9os-shell-';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css', './app.js', './lang.js', './features.js',
   './google-login.js', './security.js', './extras.js', './fonts.css', './icon.svg', './icon-192.png', './icon-512.png',
+  './assets/reference/login-heritage.jpg', './assets/reference/medina-skyline.jpg',
   './vendor/appwrite.min.js', './fonts/cairo-arabic.woff2', './fonts/cairo-latin.woff2'
 ];
 
