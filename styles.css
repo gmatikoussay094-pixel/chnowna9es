@@ -62,3 +62,30 @@ button,input,select,textarea{font-family:inherit!important}
  #auth-screen:after{top:12%;width:70vw;height:48vw}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Responsive composition aligned with the reference screens:
+   on compact devices, show the household list before the add-item form. */
+@media (max-width: 900px) {
+  #app-container > main {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 760px !important;
+  }
+  #app-container > main > section {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    scroll-margin-top: 18px;
+  }
+  #app-container > main > section:nth-child(2) {
+    order: 3 !important;
+  }
+  #app-container > main > section:nth-child(3) {
+    order: 2 !important;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  #app-container > main {
+    width: min(100% - 40px, 760px) !important;
+    gap: 16px !important;
+  }
+}
