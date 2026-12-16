@@ -62,7 +62,7 @@
     });
     document.addEventListener('app:languagechange', paintLabel);
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       if (button.disabled) return;
       if (typeof appwriteAccount === 'undefined' || typeof appwriteAccount.createOAuth2Session !== 'function') {
         const lang = currentLanguage();
@@ -80,7 +80,7 @@
       failureUrl.searchParams.set('auth', 'google_failed');
 
       try {
-        appwriteAccount.createOAuth2Session('google', successUrl, failureUrl.toString());
+        await appwriteAccount.createOAuth2Session('google', successUrl, failureUrl.toString());
       } catch (error) {
         console.error('Appwrite Google OAuth initialization failed:', error);
         button.disabled = false;
