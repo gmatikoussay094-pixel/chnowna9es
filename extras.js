@@ -53,7 +53,7 @@ function assistant() {
   });
   sheet('🤖 مساعد القفة', ...(guest
     ? [h('p', { className: 'text-xs text-center', textContent: 'المساعد الذكي للحسابات المسجلة.' }), btn('اقترحلي', 'w-full bg-blue-700 text-white', () => local('')), out]
-    : [h('p', { className: 'text-xs text-slate-500 text-center', textContent: 'سؤالك وميزانيتك وقائمتك يتبعثو لخدمة ذكاء اصطناعي. الأسوام تقديرية.' }), q, ask, out]));
+    : [h('p', { className: 'text-xs text-slate-500 text-center', textContent: 'سؤالك وميزانيتك وقائمتك يتبعثو لخدمة ذكاء اصطناعي من Google، وتنجم تستعملهم لتحسين خدماتها. ما تكتبش معلومات خاصة. الأسوام تقديرية.' }), q, ask, out]));
 }
 
 function bulk() {

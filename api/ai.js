@@ -28,22 +28,25 @@ module.exports = async (req, res) => {
     const message = str(body.message, 500).trim();
     if (!message) return fail(400, 'empty');
     const list = (Array.isArray(body.items) ? body.items : []).slice(0, 80).map(i => ({ name: str(i?.name, 60), price: num(i?.price) }));
-    const token = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'];
+    // مفتاح Gemini المجاني إذا موجود، وإلا Vercel AI Gateway
+    const key = process.env.GEMINI_API_KEY;
+    const token = key || process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'];
+    const url = key ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://ai-gateway.vercel.sh/v1/chat/completions';
     if (!token) return fail(503, 'unavailable');
 
-    const ai = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
+    const ai = await fetch(url, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
-        model: MODEL, max_tokens: 900, temperature: 0.4,
+        model: key ? 'gemini-3.5-flash-lite' : MODEL, max_tokens: 2000, reasoning_effort: 'low',
         messages: [
           { role: 'system', content: `أنت مساعد تسوق لعائلة تونسية. جاوب بلغة المستخدم (الأصل: الدارجة التونسية) وباختصار. الأسوام تقديرية بالدينار التونسي. ما تجاوبش خارج الأكل والتسوق والميزانية. رجّع JSON فقط: {"reply":"...","items":[{"name":"...","price":0,"category":"واحد من ${CATEGORIES.join('، ')}","priority":"essential أو optional"}]}` },
           { role: 'user', content: JSON.stringify({ message, budget: num(body.budget), list }) },
         ],
       }),
     });
-    if (!ai.ok) { console.error('gateway', ai.status); return fail(503, 'unavailable'); }
+    if (!ai.ok) { console.error('ai-provider', ai.status); return fail(503, 'unavailable'); }
     const text = (await ai.json()).choices?.[0]?.message?.content || '';
     const out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
     const items = (Array.isArray(out.items) ? out.items : []).slice(0, 20).map(i => ({
