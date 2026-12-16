@@ -1,8 +1,8 @@
-const CACHE_NAME = 'chnia-n9os-shell-v9';
+const CACHE_NAME = 'chnia-n9os-shell-v10';
 const CACHE_PREFIX = 'chnia-n9os-shell-';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css', './app.js', './lang.js', './features.js',
-  './google-login.js', './security.js', './fonts.css', './icon.svg', './icon-192.png', './icon-512.png',
+  './google-login.js', './security.js', './extras.js', './fonts.css', './icon.svg', './icon-192.png', './icon-512.png',
   './vendor/appwrite.min.js', './fonts/cairo-arabic.woff2', './fonts/cairo-latin.woff2'
 ];
 
@@ -26,7 +26,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // Appwrite يبقى على الشبكة فقط
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return; // Appwrite يبقى على الشبكة فقط
 
   const isNavigation = request.mode === 'navigate';
   // روابط الاسترجاع والتأكيد فيها أسرار: ما تتخزنش
