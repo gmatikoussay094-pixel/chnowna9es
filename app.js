@@ -1713,6 +1713,29 @@
                 );
             });
 
+            // Bottom navigation mirrors the reference layout while reusing existing app actions.
+            const heritageNav = document.getElementById('heritage-bottom-nav');
+            if (heritageNav) {
+                heritageNav.addEventListener('click', (event) => {
+                    const control = event.target.closest('[data-nav]');
+                    if (!control) return;
+                    const action = control.dataset.nav;
+                    heritageNav.querySelectorAll('[data-nav]').forEach(item => item.classList.toggle('is-active', item === control));
+                    if (action === 'templates') {
+                        renderTemplatesList();
+                        openModal('templates-modal');
+                    } else if (action === 'more') {
+                        openModal('backup-modal');
+                    } else if (action === 'home') {
+                        document.getElementById('app-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } else if (action === 'account') {
+                        document.getElementById('budget-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else if (action === 'basket') {
+                        document.getElementById('grocery-list-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+
             // استرجاع جلسة Appwrite المحفوظة؛ لا نعتمد جلسات أو حسابات localStorage القديمة.
             try {
                 await openLocalDB();
