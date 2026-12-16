@@ -107,6 +107,20 @@ function build(){
  const status=h('div',{id:'hn-online-status',class:'hn-online',text:navigator.onLine?'متصل':'دون إنترنت'});document.body.append(status);
  window.addEventListener('online',()=>status.textContent='متصل');window.addEventListener('offline',()=>status.textContent='دون إنترنت');
 }
-async function start(){await load();build();window.addEventListener('storage',()=>{});}
+let initializedFor=null;
+async function initializeForCurrentUser(){
+ if(!state.currentUser)return;
+ const uid=state.currentUser.id;
+ if(initializedFor===uid)return;
+ initializedFor=uid;
+ await load();build();
+}
+function start(){
+ const app=$('app-container');
+ if(!app)return;
+ const observer=new MutationObserver(()=>{if(!app.classList.contains('hidden'))initializeForCurrentUser();});
+ observer.observe(app,{attributes:true,attributeFilter:['class']});
+ if(!app.classList.contains('hidden'))initializeForCurrentUser();
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
