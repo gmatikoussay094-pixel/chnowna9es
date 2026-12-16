@@ -759,5 +759,88 @@
     <script src="./home-tools.js?v=1"></script>
     <script src="./vendor/qrcode-generator.js"></script>
     <script src="./community-features.js?v=5"></script>
+
+<style id="chnowan9os-interactive-tour-styles">
+#tour-backdrop{position:fixed;inset:0;background:rgba(5,12,24,.72);z-index:10000;pointer-events:none;opacity:0;transition:opacity .22s ease}#tour-backdrop.is-open{opacity:1}
+.tour-spotlight{position:relative!important;z-index:10001!important;isolation:isolate;outline:3px solid #fbbf24!important;outline-offset:5px!important;box-shadow:0 0 0 7px rgba(251,191,36,.24),0 0 34px 10px rgba(251,191,36,.42)!important;border-radius:16px!important;animation:tourPulse 1.8s ease-in-out infinite}
+@keyframes tourPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+#tour-card{position:fixed;z-index:10003;left:12px;right:12px;bottom:12px;margin:auto;width:min(520px,calc(100vw - 24px));max-height:43vh;overflow:auto;background:#fff;color:#172033;border:1px solid #dbe4ee;border-radius:22px;padding:17px;box-shadow:0 18px 60px rgba(0,0,0,.35);direction:rtl}.dark #tour-card{background:#101c2b;color:#f8fafc;border-color:#334155}
+#tour-card .tour-kicker{font-size:11px;font-weight:800;color:#0f8a61;margin-bottom:5px}#tour-card h3{font-size:18px;font-weight:900;margin:0 0 7px}#tour-card p{font-size:13px;line-height:1.85;color:#475569;margin:0}.dark #tour-card p{color:#cbd5e1}
+#tour-card .tour-actions{display:flex;gap:8px;align-items:center;margin-top:14px}#tour-card button{border-radius:12px;padding:10px 13px;font-size:12px;font-weight:800}#tour-next{background:#087b55;color:#fff;flex:1}#tour-prev{background:#e8eef4;color:#263449}.dark #tour-prev{background:#263548;color:#fff}#tour-skip{background:transparent;color:#64748b}
+#tour-progress{height:5px;background:#e8edf3;border-radius:99px;overflow:hidden;margin-top:12px}#tour-progress span{display:block;height:100%;background:#10a36f;border-radius:99px;transition:width .2s}
+#start-interactive-tour{display:block;width:100%;margin-top:14px;padding:12px 14px;border-radius:14px;background:#0b7654;color:white;font-weight:900;font-size:13px}
+@media(prefers-reduced-motion:reduce){.tour-spotlight{animation:none}#tour-backdrop{transition:none}}
+</style>
+<script id="chnowan9os-interactive-tour">
+(()=> {
+ const KEY='chnowan9os-tour-completed-v1';
+ const steps=[
+  {s:'#budget-dashboard',t:'الميزانية المرصودة 💰',d:'هنا تكتب قداش خصّصت للقضية بالدينار والمليم. الأرقام تتحدّث وحدها كل ما تزيد سلع أو تسجّل مشتريات.'},
+  {s:'#add-item-form',t:'زيد حاجة للقفة 🛒',d:'اكتب اسم السلعة والسوم، اختار التصنيف والأولوية، وبعد اضغط على زر الإضافة. تنجم تزيد الضروريات قبل الاختيارات.'},
+  {s:'#presets-container',t:'إضافات سريعة ⚡',d:'هنا تلقى سلع تونسية جاهزة. لمسة واحدة تزيد السلعة للقائمة، وتنجم تراجع سومها بعد.'},
+  {s:'#grocery-list-container',t:'قائمة القضية 📋',d:'هنا تلقى السلع اللي أضفتهم. راجع الأسعار والكميات، وعلّم السلعة كمشتراة كي تقضيها باش يتحدّث المصروف الفعلي.'},
+  {s:'#sort-priority-btn',t:'رتّب حسب الأولوية 🎯',d:'استعمل الترتيب باش تظهر الحاجات الضرورية قبل الاختيارية، وركّز على المهم قبل الكماليات.'},
+  {s:'#toggle-stats-btn',t:'إحصائيات المصروف 📊',d:'اضغط هنا باش تفتح توزيع المصروف حسب التصنيفات وتفهم وين ماشية فلوس القضية.'},
+  {s:'#open-change-calc-btn',t:'حاسبة الصرف 💵',d:'أدخل قيمة الفاتورة وقدّاش خلّصت، والتطبيق يحسبلك قداش يلزم يرجعلك صرف.'},
+  {s:'#open-templates-btn',t:'القوائم الجاهزة 📑',d:'استعمل القوالب باش تعاود تضيف قائمة متكررة من غير ما تكتب كل شيء من جديد.'},
+  {s:'#whatsapp-share-btn',t:'مشاركة القائمة 📲',d:'تنجم تبعث تفاصيل القائمة على واتساب. راجع المعطيات قبل المشاركة.'},
+  {s:'#heritage-bottom-nav',t:'أدوات التطبيق 🧰',d:'من الشريط هذا توصل لبقية أدوات تنظيم الدار والميزات الإضافية. افتح كل أداة وقت تحتاجها.'},
+  {s:'#open-backup-btn',t:'النسخ الاحتياطي 💾',d:'احفظ نسخة من بياناتك واسترجعها وقت تبدّل الهاتف أو المتصفح. احتفظ بالملف في مكان آمن.'},
+  {s:'#app-user-guide',t:'الدليل الكامل 📘',d:'وهنا تلقى الشرح المكتوب المفصّل. تنجم ترجع للجولة التفاعلية في أي وقت من الزر الموجود في هذا القسم.'}
+ ];
+ let n=0,on=false,target=null,shade=null,panel=null;
+ const shown=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+ function build(){
+  if(shade)return;
+  shade=document.createElement('div');shade.id='tour-backdrop';
+  panel=document.createElement('section');panel.id='tour-card';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-live','polite');
+  panel.innerHTML='<div class="tour-kicker" id="tour-count"></div><h3 id="tour-title"></h3><p id="tour-text"></p><div id="tour-progress"><span></span></div><div class="tour-actions"><button type="button" id="tour-prev">السابق</button><button type="button" id="tour-skip">تخطّي الجولة</button><button type="button" id="tour-next">التالي</button></div>';
+  document.body.append(shade,panel);
+  panel.querySelector('#tour-next').onclick=()=>n<steps.length-1?(n++,showStep()):end();
+  panel.querySelector('#tour-prev').onclick=()=>{if(n>0){n--;showStep()}};
+  panel.querySelector('#tour-skip').onclick=end;
+  document.addEventListener('keydown',e=>{if(on&&e.key==='Escape')end()});
+ }
+ function showStep(){
+  const step=steps[n];let el=document.querySelector(step.s);
+  if(!shown(el))el=el?.closest('section')||document.querySelector('#app-container');
+  if(!el){if(n<steps.length-1){n++;showStep()}else end();return}
+  if(target)target.classList.remove('tour-spotlight');
+  target=el;target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  setTimeout(()=>{
+   if(!on)return;target.classList.add('tour-spotlight');
+   panel.querySelector('#tour-count').textContent='جولة تعريفية • '+(n+1)+' من '+steps.length;
+   panel.querySelector('#tour-title').textContent=step.t;panel.querySelector('#tour-text').textContent=step.d;
+   panel.querySelector('#tour-prev').disabled=n===0;panel.querySelector('#tour-prev').style.opacity=n===0?'.45':'1';
+   panel.querySelector('#tour-next').textContent=n===steps.length-1?'إنهاء الجولة ✓':'التالي ←';
+   panel.querySelector('#tour-progress span').style.width=((n+1)/steps.length*100)+'%';
+  },240);
+ }
+ function start(){
+  const app=document.querySelector('#app-container');if(!app||app.classList.contains('hidden'))return;
+  build();n=0;on=true;shade.classList.add('is-open');panel.hidden=false;showStep();
+ }
+ function end(){
+  on=false;if(target)target.classList.remove('tour-spotlight');target=null;
+  if(shade)shade.classList.remove('is-open');if(panel)panel.hidden=true;
+  try{localStorage.setItem(KEY,'1')}catch(_){}
+ }
+ function addReplay(){
+  const guide=document.querySelector('#app-user-guide');if(!guide||guide.querySelector('#start-interactive-tour'))return;
+  const b=document.createElement('button');b.type='button';b.id='start-interactive-tour';b.textContent='✨ ابدأ الجولة التفاعلية من جديد';b.onclick=start;guide.appendChild(b);
+ }
+ function init(){
+  const app=document.querySelector('#app-container');if(!app)return;
+  const obs=new MutationObserver(()=>{
+   addReplay();
+   if(!app.classList.contains('hidden')){try{if(localStorage.getItem(KEY)!=='1'&&!on)setTimeout(start,900)}catch(_){}}
+   else if(on)end();
+  });
+  obs.observe(app,{attributes:true,attributeFilter:['class']});addReplay();
+  if(!app.classList.contains('hidden')){try{if(localStorage.getItem(KEY)!=='1')setTimeout(start,900)}catch(_){}}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body>
 </html>
