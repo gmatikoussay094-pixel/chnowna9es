@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chnowan9os-shell-v24';
+const CACHE_NAME = 'chnowan9os-shell-v25';
 const CACHE_PREFIX = 'chnowan9os-shell-';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css', './app.js', './lang.js', './features.js',
