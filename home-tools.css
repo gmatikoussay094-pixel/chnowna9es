@@ -16,3 +16,11 @@
 .dark .hn-section,.dark .hn-dialog{background:#17231d!important;color:#e8f1e9!important;border-color:#2b3b30!important}.dark .hn-tool-card,.dark .hn-row{background:#1c2a22!important;color:#e8f1e9!important;border-color:#304337!important}.dark .hn-field{background:#202e26;color:#f2f7f2;border-color:#3b4b40}.dark .hn-muted,.dark .hn-tool-card small,.dark .hn-row small{color:#a5b5a9}.dark .hn-choice,.dark .hn-secondary{background:#294637;color:#d8eee0}.dark .hn-stat{background:#294637}.dark .hn-stat strong{color:#d8eee0}.dark .hn-online{background:#294637;color:#d8eee0}
 @media(max-width:390px){.hn-tools-grid{gap:8px}.hn-tool-card{min-height:130px;padding:12px!important}.hn-form-grid{grid-template-columns:1fr}.hn-row{flex-wrap:wrap}.hn-dialog{padding:16px}}
 @media(min-width:760px){.hn-tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hn-section{margin-top:30px!important}}
+
+/* Community feature cards and camera/QR dialogs */
+.hn-community-card-group{display:contents}
+.hn-scanner-video{width:100%;max-height:280px;object-fit:cover;border-radius:16px;background:#101a14}
+.hn-qr-canvas{display:block;max-width:100%;height:auto;margin:8px auto;border-radius:12px;background:#fff;padding:8px}
+.hn-scan-item{justify-content:flex-start;cursor:pointer}
+.hn-scan-item input{width:18px;height:18px;accent-color:#236b56;flex:0 0 auto}
+.hn-community-overlay{z-index:1100}
