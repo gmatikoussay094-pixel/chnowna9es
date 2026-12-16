@@ -817,9 +817,11 @@
   },240);
  }
  function start(){
+  if(on)return;
   const app=document.querySelector('#app-container');if(!app||app.classList.contains('hidden'))return;
   build();n=0;on=true;shade.classList.add('is-open');panel.hidden=false;showStep();
  }
+ window.Chnowan9osTour={start};
  function end(){
   on=false;if(target)target.classList.remove('tour-spotlight');target=null;
   if(shade)shade.classList.remove('is-open');if(panel)panel.hidden=true;
