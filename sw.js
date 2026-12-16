@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chnia-n9os-shell-v12';
+const CACHE_NAME = 'chnia-n9os-shell-v13';
 const CACHE_PREFIX = 'chnia-n9os-shell-';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './styles.css', './app.js', './lang.js', './features.js',
