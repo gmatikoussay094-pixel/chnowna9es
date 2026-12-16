@@ -431,3 +431,45 @@ body{background:var(--tn-paper)!important;color:#282d26;font-family:"Cairo",syst
   .heritage-category-btn{min-height:76px;padding:6px 2px!important;font-size:10px!important}
   .heritage-category-symbol{width:38px;height:38px}
 }
+
+
+/* Final mobile polish: remove the broken-looking lower crop in the auth artwork. */
+#auth-screen{padding:clamp(12px,3vw,28px)!important;justify-content:center!important}
+#auth-screen>div{
+  width:min(100%,500px)!important;max-width:500px!important;
+  border-radius:30px!important;overflow:hidden!important;
+  background:#fff8eb!important;box-shadow:0 22px 58px rgba(69,51,27,.17)!important
+}
+#auth-screen>div>div:first-child{
+  padding:0 0 18px!important;background:#fff8eb!important;color:#244d38!important
+}
+#auth-screen>div>div:first-child:after{display:none!important}
+#auth-screen .auth-heritage-art{
+  display:block!important;width:100%!important;
+  height:clamp(205px,39vw,270px)!important;max-height:270px!important;
+  margin:0 auto 14px!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#f7ecd8!important
+}
+#auth-screen .auth-heritage-art img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;object-fit:cover!important;object-position:center 18%!important;
+  opacity:1!important;visibility:visible!important
+}
+#auth-screen>div>div:first-child h1{font-size:clamp(26px,5.8vw,34px)!important;line-height:1.3!important;color:#173f2e!important}
+#auth-screen>div>div:first-child p{font-size:clamp(12px,2.8vw,15px)!important;color:#58634e!important}
+#auth-screen>div>div:nth-child(2){padding:clamp(18px,4vw,27px)!important;background:#fff8eb!important}
+#auth-screen .auth-tab-btn{min-height:44px!important}
+#auth-screen input{font-size:15px!important}
+#auth-screen #google-login-btn{min-height:49px!important}
+#auth-screen #guest-login-btn{min-height:49px!important}
+@media(max-width:480px){
+  #auth-screen{padding:12px!important}
+  #auth-screen>div{width:100%!important;border-radius:24px!important}
+  #auth-screen .auth-heritage-art{height:clamp(190px,55vw,245px)!important}
+  #auth-screen>div>div:nth-child(2){padding:18px!important}
+}
+@media(min-width:900px){
+  #auth-screen>div{max-width:530px!important}
+  #auth-screen .auth-heritage-art{height:300px!important;max-height:300px!important}
+}
