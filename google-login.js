@@ -72,7 +72,7 @@
 
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
-      const cleanReturnUrl = new URL(window.location.href);
+      const cleanReturnUrl = new URL('https://chnowan9os.vercel.app/');
       cleanReturnUrl.searchParams.delete('auth');
       cleanReturnUrl.searchParams.delete('flow');
       const successUrl = cleanReturnUrl.origin + cleanReturnUrl.pathname + cleanReturnUrl.search + cleanReturnUrl.hash;
