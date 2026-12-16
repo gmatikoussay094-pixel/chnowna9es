@@ -16,7 +16,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css?v=dashboard-9">
     <link rel="stylesheet" href="./fonts.css">
-    <link rel="stylesheet" href="./redesign.css?v=20261216-centered-panel2">
+    <link rel="stylesheet" href="./redesign.css?v=20261216-budget-guide3">
     <style>
         body {
             font-family: 'Cairo', sans-serif;
@@ -262,7 +262,7 @@
         <main class="max-w-2xl mx-auto px-4 -mt-5 space-y-5">
 
             <!-- 1. بطاقة لوحة الميزانية (Budget Dashboard Card) -->
-            <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-300">
+            <section id="budget-dashboard" class="budget-dashboard bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 transition-colors duration-300">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div>
                         <label for="budget-input" class="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider block">
@@ -364,6 +364,36 @@
                         <!-- يتم توليد أشرطة الإحصائيات هنا -->
                     </div>
                 </div>
+            </section>
+
+
+            <!-- دليل الاستخدام الشامل -->
+            <section id="app-user-guide" class="app-user-guide bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-emerald-200 dark:border-emerald-900/60 p-5 sm:p-6">
+                <details>
+                    <summary class="flex items-center justify-between gap-3 cursor-pointer list-none">
+                        <span class="flex items-center gap-3">
+                            <span class="guide-main-icon">📘</span>
+                            <span>
+                                <strong class="block text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">دليل استعمال التطبيق خطوة بخطوة</strong>
+                                <small class="block mt-1 text-xs text-slate-500 dark:text-slate-400">من ضبط الميزانية حتى تنظيم الدار ومراجعة المصروف</small>
+                            </span>
+                        </span>
+                        <span class="guide-open-label">افتح الدليل ＋</span>
+                    </summary>
+                    <div class="guide-content mt-5 space-y-4">
+                        <div class="guide-welcome"><strong>أهلاً بيك 👋</strong><p>التطبيق يعاونك تنظّم قفة الدار، تعرف قداش باش تصرف، وتتابع شنوّة تشرا وشنوّة مازال. اتبع المراحل بالترتيب، وكل خطوة واضحة وحدها.</p></div>
+                        <article class="guide-step"><span>01</span><div><h3>حدّد الميزانية المرصودة</h3><p>في بطاقة «الميزانية المرصودة للقضية»، اضغط على المبلغ واكتب الفلوس اللي خصّصتها للقضية بالدينار التونسي. مثال: 80.000 د.ت. بدّل المبلغ كل ما تتبدّل ميزانيتك.</p></div></article>
+                        <article class="guide-step"><span>02</span><div><h3>زيد السلع للقفة</h3><p>امشِ لقسم «زيد حاجة للقفة». اكتب اسم السلعة، السوم التقديري، اختار التصنيف، وحدّد إذا كانت ضرورية أو اختيارية، وبعد اضغط «زيد للقفة». تنجم زادة تستعمل الإضافات السريعة أو القوالب الجاهزة.</p></div></article>
+                        <article class="guide-step"><span>03</span><div><h3>راجع قائمة القضية</h3><p>في «قائمة القضية» تلقى السلع الكل. استعمل الفلاتر باش تشوف الكل، الضروري، اللي مازال ما تشراش، أو اللي تقضى. رتّب بالأولوية وخلي الضروريات قبل الكماليات.</p></div></article>
+                        <article class="guide-step"><span>04</span><div><h3>وقت تشري سلعة</h3><p>علّم السلعة كمشتراة من القائمة، وراجع سومها إذا تبدّل. هكّا يتحدّث المصروف الفعلي وتعرف شنوّة مازال عليك. ما تفسخش العناصر المشتراة إلا إذا تحب تنظّف القائمة بعد ما تكمّل.</p></div></article>
+                        <article class="guide-step"><span>05</span><div><h3>افهم أرقام الميزانية</h3><p>«مجموع القائمة» هو تقدير كلفة السلع الموجودة. «اللي تشرا» هو المصروف المسجّل للسلع المشتراة. «المتبقي» يبيّن الفرق بين الميزانية والمبلغ المحتسب. شريط الاستهلاك يوريك نسبة الميزانية المستعملة؛ إذا تجاوزت الميزانية راجع الاختيارات والأسعار.</p></div></article>
+                        <article class="guide-step"><span>06</span><div><h3>استعمل الأدوات المساعدة</h3><p>الإحصائيات تقسّم المصروف حسب التصنيف، حاسبة الصرف تعاونك تحسب الباقي، وتصدير الصورة أو واتساب يسهّل مشاركة القائمة. القوائم الجاهزة تختصر عليك إدخال الحاجات المتكرّرة.</p></div></article>
+                        <article class="guide-step"><span>07</span><div><h3>أدوات تنظيم الدار</h3><p>من «أدوات الدار» تنجم تتابع مخزون البيت، تخطّط وجبات الأسبوع، تراجع سجلّ المشتريات، تضبط تذكيرات الفواتير، وتستخرج تقارير PDF أو إحصائيات. استعمل النسخ الاحتياطي لحفظ بياناتك واسترجاعها عند الحاجة.</p></div></article>
+                        <article class="guide-step"><span>08</span><div><h3>الميزات الذكية والمشاركة</h3><p>ماسح QR ينجم يستورد قائمة مدعومة أو يشارك قائمتك كرمز. السلة الذكية تعاونك ترتّب الضروريات حسب الميزانية. رادار النقص يعتمد على البلاغات المتاحة في منطقتك، والقائمة العائلية المشتركة تسمح لأفراد الدار بالتعاون عبر رابط أو رمز. الميزات السحابية تتطلب اتصالاً بالإنترنت، وبعضها يتطلب تسجيل الدخول.</p></div></article>
+                        <article class="guide-step"><span>09</span><div><h3>استعمل التطبيق بأمان</h3><p>اعمل نسخة احتياطية دورية، وما تشاركش رابط القائمة العائلية إلا مع الناس اللي تثق فيهم، خاطر كل من يملك الرابط ينجم يشوف القائمة ويعدّلها. وضع عدم الاتصال يحافظ على بعض الوظائف المحلية، أمّا المزامنة والميزات السحابية تستحق الإنترنت.</p></div></article>
+                        <div class="guide-tip"><strong>💡 نصيحة عملية:</strong> قبل ما تخرج للقضاء، حدّد الميزانية، زيد السلع الضرورية، راجع مجموع القائمة، وبعد الشراء علّم كل سلعة وراجع المصروف الفعلي.</div>
+                    </div>
+                </details>
             </section>
 
             <!-- 2. قسم الإضافة السريعة والأزرار الجاهزة (Add Item & Quick Presets) -->
