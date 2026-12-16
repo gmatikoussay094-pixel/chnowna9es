@@ -64,7 +64,7 @@
 
     button.addEventListener('click', () => {
       if (button.disabled) return;
-      if (!window.appwriteAccount || typeof window.appwriteAccount.createOAuth2Session !== 'function') {
+      if (typeof appwriteAccount === 'undefined' || typeof appwriteAccount.createOAuth2Session !== 'function') {
         const lang = currentLanguage();
         if (typeof window.showToast === 'function') window.showToast(ERRORS[lang] || ERRORS.tn, 'danger');
         return;
@@ -80,7 +80,7 @@
       failureUrl.searchParams.set('auth', 'google_failed');
 
       try {
-        window.appwriteAccount.createOAuth2Session('google', successUrl, failureUrl.toString());
+        appwriteAccount.createOAuth2Session('google', successUrl, failureUrl.toString());
       } catch (error) {
         console.error('Appwrite Google OAuth initialization failed:', error);
         button.disabled = false;
