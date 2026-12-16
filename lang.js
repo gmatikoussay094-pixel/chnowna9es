@@ -21,6 +21,7 @@ const T = [
 ['حساب جديد','Nouveau compte','New account','حساب جديد'],
 ['البريد الإلكتروني','Adresse e-mail','Email','الإيميل'],
 ['كلمة السر','Mot de passe','Password','كلمة السر'],
+['المتابعة بحساب Google','Continuer avec Google','Continue with Google','كمّل بحساب Google'],
 ['ادخل لحسابك','Se connecter','Sign in','ادخل على حسابك'],
 ['الاسم واللقب (أو اسم الدار)','Nom (ou nom du foyer)','Name (or household name)','الاسم (أو اسم البيت)'],
 ['مثلاً: دار سي محمد / أميرة','Ex. : Famille Mohamed / Amira','E.g. Mohamed’s home / Amira','مثلاً: بيت أستاذ محمد / أميرة'],
