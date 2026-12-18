@@ -1832,6 +1832,7 @@
                 }
                 currencyRates.TND = 1;
                 currencyRatesUpdatedAt = payload.time_last_update_utc || new Date().toISOString();
+                updateCurrencyDisplayViews();
                 document.dispatchEvent(new CustomEvent('app:currencyratesupdated'));
             } catch (error) {
                 console.warn('Currency rates could not be refreshed; showing TND or last available rates:', error);
@@ -1845,13 +1846,20 @@
             }
         }
 
+        function updateCurrencyDisplayViews() {
+            // Stored values remain TND; only visible amounts are converted.
+            if (typeof updateBudgetDashboard === 'function') updateBudgetDashboard();
+            if (typeof renderGroceryList === 'function') renderGroceryList();
+            if (typeof renderTemplatesList === 'function') renderTemplatesList();
+            if (typeof updateChangeCalculator === 'function') updateChangeCalculator();
+        }
+
         function setDisplayCurrency(code) {
             if (!['TND', 'EUR', 'GBP', 'USD'].includes(code)) return;
             displayCurrency = code;
             try { localStorage.setItem('chnia_n9os_display_currency', code); } catch (_) {}
-            // Re-render every calculated amount using the existing TND source values.
-            if (typeof renderApp === 'function') renderApp();
-            else document.dispatchEvent(new CustomEvent('app:currencychange'));
+            updateCurrencyDisplayViews();
+            document.dispatchEvent(new CustomEvent('app:currencychange'));
         }
 
         /**
