@@ -72,17 +72,31 @@
         showAuth(target.id === 'tab-signup');
       } else if (target.id === 'forgot-password-btn') {
         event.preventDefault(); event.stopImmediatePropagation();
-        const email = (($('login-identifier')?.value || '').trim() || (window.prompt('اكتب البريد الإلكتروني المرتبط بحسابك:') || '').trim()).toLowerCase();
-        if (!email) return;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('اكتب بريداً إلكترونياً صحيحاً.'); return; }
-        try {
-          const client = new Appwrite.Client().setEndpoint('https://fra.cloud.appwrite.io/v1').setProject('6b2013690036c5b60e87');
-          await new Appwrite.Account(client).createRecovery(email, location.origin + location.pathname + '?flow=recovery');
-          alert('بعثنالك رابط استرجاع كلمة السر في بريدك الإلكتروني.');
-        } catch (error) {
-          console.error('Password recovery request failed:', error);
-          alert('تعذّر إرسال رابط الاسترجاع. تأكد من البريد وحاول مرة أخرى.');
-        }
+        const panel = $('forgot-password-panel');
+        panel?.classList.toggle('hidden');
+        if (!panel?.classList.contains('hidden')) $('recovery-email')?.focus();
+      }
+    }, true);
+    document.addEventListener('submit', async (event) => {
+      if (event.target.id !== 'forgot-password-form') return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const email = ($('recovery-email')?.value || '').trim().toLowerCase();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        alert('اكتب بريداً إلكترونياً صحيحاً.');
+        return;
+      }
+      const submit = event.target.querySelector('button[type="submit"]');
+      if (submit) { submit.disabled = true; submit.textContent = 'جاري الإرسال...'; }
+      try {
+        const client = new Appwrite.Client().setEndpoint('https://fra.cloud.appwrite.io/v1').setProject('6b2013690036c5b60e87');
+        await new Appwrite.Account(client).createRecovery(email, location.origin + location.pathname + '?flow=recovery');
+        alert('بعثنالك رابط استرجاع كلمة السر في بريدك الإلكتروني.');
+        $('forgot-password-panel')?.classList.add('hidden');
+      } catch (error) {
+        console.error('Password recovery request failed:', error);
+        alert('تعذّر إرسال رابط الاسترجاع. تأكد من البريد وحاول مرة أخرى.');
+      } finally {
+        if (submit) { submit.disabled = false; submit.textContent = 'إرسال رابط الاسترجاع'; }
       }
     }, true);
     const params = new URLSearchParams(location.search);
