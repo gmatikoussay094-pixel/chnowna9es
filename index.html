@@ -132,6 +132,13 @@
                 <div class="text-center -mt-2 mb-4">
                     <button type="button" id="forgot-password-btn" class="text-xs font-bold text-blue-700 dark:text-emerald-400 hover:underline">نسيت كلمة السر؟</button>
                 </div>
+                <div id="forgot-password-panel" class="hidden mb-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-4">
+                    <form id="forgot-password-form" class="space-y-3">
+                        <label for="recovery-email" class="block text-xs font-bold text-slate-700 dark:text-slate-200">اكتب البريد الإلكتروني متاع حسابك</label>
+                        <input id="recovery-email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+                        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm">إرسال رابط الاسترجاع</button>
+                    </form>
+                </div>
 
                 <!-- نموذج إنشاء حساب جديد -->
                 <form id="signup-form" class="space-y-3.5 hidden">
