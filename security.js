@@ -51,6 +51,7 @@ async function wipeDevice() {
   await logoutUser();
   await idbDelete('userData', user.id);
   await idbDelete('meta', 'history_' + user.id);
+  await idbDelete('meta', 'homeTools_' + user.id);
   if (user.isGuest) await idbDelete('meta', 'guestUser');
   location.reload();
 }
