@@ -500,11 +500,8 @@
             const isDark = theme === 'dark';
             state.theme = isDark ? 'dark' : 'light';
 
-            if (isDark) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            document.documentElement.classList.toggle('dark', isDark);
+            document.body?.classList.toggle('dark', isDark);
 
             document.querySelectorAll('.theme-label').forEach(el => {
                 if (el.closest('#auth-theme-toggle')) {
@@ -1386,7 +1383,8 @@
             document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
             document.getElementById('auth-theme-toggle').addEventListener('click', toggleTheme);
 
-            renderPresets();
+            // Keep optional preset rendering from blocking auth controls.
+            try { renderPresets(); } catch (error) { console.error('Preset rendering failed:', error); }
 
             const currencyPicker = document.getElementById('display-currency');
             if (currencyPicker) {
@@ -1408,11 +1406,40 @@
                 signupForm.classList.add('hidden');
             });
 
-            tabSignup.addEventListener('click', () => {
-                tabSignup.className = 'auth-tab-btn py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-blue-700 dark:text-emerald-400 shadow-sm transition';
-                tabLogin.className = 'auth-tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
-                signupForm.classList.remove('hidden');
-                loginForm.classList.add('hidden');
+            const showAuthForm = (mode) => {
+                const signup = mode === 'signup';
+                loginForm.classList.toggle('hidden', signup);
+                signupForm.classList.toggle('hidden', !signup);
+                tabLogin.classList.toggle('bg-white', !signup);
+                tabLogin.classList.toggle('dark:bg-slate-900', !signup);
+                tabLogin.classList.toggle('text-blue-700', !signup);
+                tabLogin.classList.toggle('dark:text-emerald-400', !signup);
+                tabLogin.classList.toggle('shadow-sm', !signup);
+                tabSignup.classList.toggle('bg-white', signup);
+                tabSignup.classList.toggle('dark:bg-slate-900', signup);
+                tabSignup.classList.toggle('text-blue-700', signup);
+                tabSignup.classList.toggle('dark:text-emerald-400', signup);
+                tabSignup.classList.toggle('shadow-sm', signup);
+            };
+            tabLogin.addEventListener('click', () => showAuthForm('login'));
+            tabSignup.addEventListener('click', () => showAuthForm('signup'));
+
+            const forgotPasswordBtn = document.getElementById('forgot-password-btn');
+            forgotPasswordBtn?.addEventListener('click', async () => {
+                const emailInput = document.getElementById('login-identifier');
+                const email = (emailInput?.value || window.prompt('اكتب البريد الإلكتروني المرتبط بحسابك:') || '').trim().toLowerCase();
+                if (!email) return;
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showToast('ثبت البريد الإلكتروني واكتب عنواناً صحيحاً.', 'warning');
+                    return;
+                }
+                try {
+                    await appwriteAccount.createRecovery(email, window.location.origin + window.location.pathname + '?flow=recovery');
+                    showToast('بعثنالك رابط استرجاع كلمة السر في بريدك الإلكتروني.', 'success');
+                } catch (error) {
+                    console.error('Password recovery failed:', error);
+                    showToast('ما نجّمش نبعث رابط الاسترجاع. ثبت البريد أو حاول بعد شوية.', 'danger');
+                }
             });
 
             // تسجيل الدخول عبر Appwrite (البريد الإلكتروني وكلمة السر)
