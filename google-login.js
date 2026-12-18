@@ -72,7 +72,8 @@
 
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
-      const cleanReturnUrl = new URL('https://chnowan9os.vercel.app/');
+      // Return to the exact host where the user started OAuth (custom domain or Vercel alias).
+      const cleanReturnUrl = new URL(window.location.origin + window.location.pathname);
       cleanReturnUrl.searchParams.delete('auth');
       cleanReturnUrl.searchParams.delete('flow');
       const successUrl = cleanReturnUrl.origin + cleanReturnUrl.pathname + cleanReturnUrl.search + cleanReturnUrl.hash;
