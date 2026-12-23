@@ -13,7 +13,8 @@ def menu(lang):
     rows = [
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
-        [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],\n        [KeyboardButton(t(lang, "open_films"))],
+        [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
+        [KeyboardButton(t(lang, "open_films"))],
         [KeyboardButton(t(lang, "trailers")), KeyboardButton(t(lang, "streaming"))],
         [KeyboardButton(t(lang, "library")), KeyboardButton(t(lang, "settings"))],
         [KeyboardButton(t(lang, "about"))],
@@ -202,9 +203,9 @@ async def open_films_search(update, context):
             item_url = html.escape(item["item_url"], quote=True)
             license_url = html.escape(item["license_url"], quote=True)
             message = (
-                f"🎬 <b>{title}</b> ({year})\\n"
-                "📜 رخصة معلنة من رافع الملف؛ يلزم التثبت من شروطها قبل إعادة النشر.\\n"
-                f'<a href="{item_url}">صفحة الفيلم / المشاهدة عند المصدر</a>\\n'
+                f"🎬 <b>{title}</b> ({year})\n"
+                "📜 رخصة معلنة من رافع الملف؛ يلزم التثبت من شروطها قبل إعادة النشر.\n"
+                f'<a href="{item_url}">صفحة الفيلم / المشاهدة عند المصدر</a>\n'
                 f'<a href="{license_url}">تفاصيل الرخصة</a>'
             )
             await update.message.reply_text(message, parse_mode="HTML")
