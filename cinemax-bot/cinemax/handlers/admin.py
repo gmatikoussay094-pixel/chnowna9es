@@ -61,7 +61,7 @@ async def add_file(update: Update, context: ContextTypes.DEFAULT_TYPE):
             title,
             description,
             media.file_id,
-            "video",
+            "video" if update.message.video else "document",
             update.effective_user.id,
             tmdb_id=tmdb_id,
         )
