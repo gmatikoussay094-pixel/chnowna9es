@@ -25,7 +25,8 @@ def test_database_migrates_legacy_library_table(tmp_path):
     db = Database(str(db_path))
     item = db.find_library_by_tmdb_id(123)
     assert item is None
-    columns = {row["name"] for row in db.connect().__enter__().execute("PRAGMA table_info(movie_library)")}
+    with db.connect() as conn:
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(movie_library)")}
     assert "tmdb_id" in columns
 
 
