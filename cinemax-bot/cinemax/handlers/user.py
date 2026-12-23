@@ -195,7 +195,7 @@ async def show_details(target, context, media, item_id, lang):
         if trailer:
             buttons.append(
                 [InlineKeyboardButton(
-                    "▶️ Official trailer",
+                    ("▶️ Bande-annonce officielle" if lang == "fr" else "▶️ الإعلان الرسمي"),
                     url="https://www.youtube.com/watch?v=" + trailer["key"],
                 )]
             )
@@ -206,7 +206,10 @@ async def show_details(target, context, media, item_id, lang):
 
         if watch_link:
             buttons.append(
-                [InlineKeyboardButton("🌍 منصّات المشاهدة الرسمية", url=watch_link)]
+                [InlineKeyboardButton(
+                    ("🌍 Plateformes officielles" if lang == "fr" else "🌍 منصّات المشاهدة الرسمية"),
+                    url=watch_link,
+                )]
             )
 
         poster = data.get("poster_path")
@@ -234,9 +237,14 @@ async def show_details(target, context, media, item_id, lang):
             caption = "🎬 " + str(item["title"])[:900]
             if item.get("description"):
                 caption += "\n" + str(item["description"])[:700]
-            await target.message.reply_video(
-                video=item["file_id"], caption=caption, supports_streaming=True
-            )
+            if item.get("media_type") == "document":
+                await target.message.reply_document(
+                    document=item["file_id"], caption=caption
+                )
+            else:
+                await target.message.reply_video(
+                    video=item["file_id"], caption=caption, supports_streaming=True
+                )
         elif source["kind"] == "archive":
             item = source["item"]
             verification = source["verification"]
@@ -266,7 +274,7 @@ async def show_details(target, context, media, item_id, lang):
                 + html.escape(source["channel"]),
                 parse_mode="HTML",
                 reply_markup=InlineKeyboardMarkup([[
-                    InlineKeyboardButton("▶️ YouTube", url=source["url"])
+                    InlineKeyboardButton(("▶️ Voir sur YouTube" if lang == "fr" else "▶️ YouTube"), url=source["url"])
                 ]]),
             )
         elif watch_link:
@@ -292,8 +300,7 @@ async def show_details(target, context, media, item_id, lang):
             )
         else:
             await target.message.reply_text(
-                "ما لقيناش حالياً مصدر مشاهدة متاح لهذا العنوان. / "
-                "Aucune option de visionnage trouvée pour ce titre."
+                ("Aucune option de visionnage trouvée pour ce titre." if lang == "fr" else "ما لقيناش حالياً مصدر مشاهدة متاح لهذا العنوان.")
             )
     except Exception:
         log.exception("TMDB detail lookup failed")
