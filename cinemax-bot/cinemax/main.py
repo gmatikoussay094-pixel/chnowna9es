@@ -66,6 +66,9 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if message_text == t(lang, "search_tv"):
         return await user.begin_tv(update, context)
 
+    # Free-text title search: if the user simply types a title, search movies.
+    return await user.movie_search(update, context)
+
 
 async def post_init(app: Application):
     me = await app.bot.get_me()
