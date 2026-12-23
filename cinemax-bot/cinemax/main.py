@@ -32,7 +32,11 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     lang = context.application.bot_data["db"].language(update.effective_user.id)
     message_text = update.message.text
-    mapping = {t(lang, "trending"): "trending", t(lang, "top"): "top"}
+    mapping = {
+        t(lang, "trending"): "trending",
+        t(lang, "top"): "top",
+        t(lang, "tunisian"): "tunisian",
+    }
     if message_text in mapping:
         return await user.browse(update, context, mapping[message_text])
     if message_text == t(lang, "settings"):
@@ -56,7 +60,6 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def post_init(app: Application):
-    # Confirm the configured token belongs to a reachable Telegram bot.
     me = await app.bot.get_me()
     log.info("Telegram bot authenticated as @%s (id=%s)", me.username, me.id)
 
@@ -72,7 +75,6 @@ async def post_init(app: Application):
         await app.bot.set_my_commands(commands)
         log.info("Telegram command menu configured")
     except Exception:
-        # A command-menu failure must not prevent the bot from polling updates.
         log.exception("Could not configure Telegram command menu; continuing")
 
 
@@ -156,7 +158,6 @@ def main():
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
     app = build_application(settings)
-    # Keep queued updates so a routine worker restart does not discard user messages.
     app.run_polling(drop_pending_updates=False, allowed_updates=Update.ALL_TYPES)
 
 
