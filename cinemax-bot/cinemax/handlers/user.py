@@ -6,14 +6,14 @@ from cinemax.i18n import t
 from cinemax.tmdb import IMAGE
 
 log = logging.getLogger(__name__)
-WAIT_MOVIE, WAIT_TV, WAIT_ADD = range(3)
+WAIT_MOVIE, WAIT_TV, WAIT_ADD, WAIT_OPEN = range(4)
 
 
 def menu(lang):
     rows = [
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
-        [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
+        [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],\n        [KeyboardButton(t(lang, "open_films"))],
         [KeyboardButton(t(lang, "trailers")), KeyboardButton(t(lang, "streaming"))],
         [KeyboardButton(t(lang, "library")), KeyboardButton(t(lang, "settings"))],
         [KeyboardButton(t(lang, "about"))],
