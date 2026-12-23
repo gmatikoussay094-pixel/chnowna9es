@@ -105,8 +105,9 @@ async def show_details(target, context, media, item_id, lang):
             ("rent", "كراء"),
             ("buy", "شراء"),
         )
-        # TMDB availability is country-specific; show several regions.
-        for region_code, region_data in sorted(all_regions.items()):
+        # CINEMAX default streaming availability region: France.
+        region_data = all_regions.get("FR")
+        if region_data:
             groups = []
             for bucket, label in bucket_labels:
                 names = list(dict.fromkeys(
@@ -115,15 +116,12 @@ async def show_details(target, context, media, item_id, lang):
                     if provider.get("provider_name")
                 ))
                 if names:
-                    groups.append(f"{label}: {', '.join(names[:5])}")
+                    groups.append(f"{label}: {', '.join(names[:8])}")
             if groups:
                 region_lines.append(
-                    f"<b>{html.escape(region_code)}</b> — " + html.escape(" | ".join(groups))
+                    "<b>🇫🇷 فرنسا (FR)</b> — " + html.escape(" | ".join(groups))
                 )
-                if not watch_link:
-                    watch_link = region_data.get("link")
-            if len(region_lines) >= 8:
-                break
+            watch_link = region_data.get("link")
 
         message = (
             f"🎬 <b>{html.escape(str(title))}</b>\n"
