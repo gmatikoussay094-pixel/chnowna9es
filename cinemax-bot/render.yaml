@@ -12,6 +12,8 @@ services:
         sync: false
       - key: TMDB_API_KEY
         sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
       - key: AUTHORIZED_CATALOG_SEARCH_URL
         sync: false
       - key: AUTHORIZED_CATALOG_API_KEY
