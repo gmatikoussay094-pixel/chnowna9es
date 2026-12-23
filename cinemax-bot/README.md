@@ -9,9 +9,9 @@ CINEMAX is a bilingual Arabic/French Telegram discovery bot powered by the TMDB 
 - Open official YouTube trailers when TMDB lists one.
 - View Tunisia watch-provider availability when TMDB has data for the title.
 - Browse weekly trending titles, top-rated movies and movie genres.
-- Admin-only private catalog for files the administrator is legally authorized to distribute.
+- Admin-only private catalog for media the administrator is legally authorized to distribute.
 - SQLite user/language settings and catalog metadata.
-- Render Background Worker configuration and automated Python checks.
+- Telegram webhook hosting on Render's free Web Service plan.
 
 ## Legal and attribution notes
 
@@ -19,7 +19,7 @@ CINEMAX does not scrape piracy websites or provide unauthorized downloads. Only 
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB data and images are subject to the applicable TMDB terms. The free developer API is for non-commercial use with attribution; contact TMDB for a commercial license before using this project primarily to generate revenue.
 
-Watch-provider availability is supplied through TMDB's JustWatch partnership. When displaying this data, retain the required JustWatch attribution and link provided by TMDB.
+Watch-provider availability is supplied through TMDB's JustWatch partnership. Retain the required JustWatch attribution and link provided by TMDB.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Watch-provider availability is supplied through TMDB's JustWatch partnership. Wh
 - TMDB API key from a TMDB account
 - Your numeric Telegram user ID for admin access
 
-## Local setup
+## Local setup (long polling)
 
 1. Enter the `cinemax-bot` directory.
 2. Create a virtual environment and install dependencies:
@@ -58,17 +58,29 @@ Never commit `.env` or share your Telegram token in chat.
 
 The library stores Telegram file references. It is not a public movie-download feature.
 
-## Render deployment
+## Deploy on Render Free
 
-The repository root contains `render.yaml`, configured for a single Background Worker with the project root set to `cinemax-bot`.
+The `render.yaml` Blueprint is configured as a **Free Web Service** using Telegram webhooks (not long polling).
 
-1. In Render, create a Blueprint from this GitHub repository.
-2. Add `TELEGRAM_BOT_TOKEN`, `TMDB_API_KEY` and `ADMIN_ID` as secret/environment values in Render.
-3. Keep one worker instance because the bot uses Telegram long polling.
-4. Confirm that the persistent disk is mounted at `/var/data`.
-5. Review the service logs and confirm the worker starts successfully.
+1. In Render, choose **New → Blueprint** and connect this repository.
+2. Set Blueprint Path to `cinemax-bot/render.yaml`.
+3. Apply the Blueprint. It creates `cinemax-telegram-bot` as a Free Web Service.
+4. Add these environment variables to the service:
+   - `TELEGRAM_BOT_TOKEN`: token from BotFather.
+   - `TMDB_API_KEY`: TMDB API key.
+   - `ADMIN_ID`: numeric Telegram user ID.
+   - `WEBHOOK_SECRET`: a private random string of 32–64 characters using only letters, numbers, underscores or hyphens.
+5. Save changes and deploy. Render supplies `RENDER_EXTERNAL_URL`; the app registers `/telegram/webhook` automatically.
+6. Open `https://YOUR-RENDER-SERVICE.onrender.com/health`; it should return `{"status":"ok"}`.
+7. Open the Telegram bot and send `/start`.
 
-A deployment is not complete until Render shows the worker as live and the bot responds to `/start`.
+Do not create a separate Web Service manually if the Blueprint has already created it. Do not use a paid instance or add a payment card for the Free plan.
+
+### Free-plan limitations
+
+- Render Free Web Services may sleep after 15 minutes without inbound traffic. Telegram updates can wake the service, so the first response after sleep may be delayed.
+- The free service has an ephemeral filesystem. The SQLite database and private catalog metadata can be lost on redeploy, restart, or instance replacement. Do not use this setup as the only copy of important records.
+- Free instances have resource and usage limits and are not a guaranteed always-on production host.
 
 ## Tests
 
