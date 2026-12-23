@@ -16,6 +16,7 @@ from cinemax.config import Settings
 from cinemax.db import Database
 from cinemax.open_catalog import OpenFilmCatalog
 from cinemax.open_sources import show_sources
+from cinemax.sources import ViewingSources
 from cinemax.catalog import AuthorizedCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
@@ -78,6 +79,11 @@ async def post_init(app: Application):
         BotCommand("remove", "Admin: remove library item"),
         BotCommand("broadcast", "Admin: announcement"),
         BotCommand("sources", "Open-film source directory"),
+        BotCommand("channel_add", "Admin: approve YouTube channel"),
+        BotCommand("channel_remove", "Admin: remove YouTube channel"),
+        BotCommand("channels", "Admin: list approved channels"),
+        BotCommand("archive_verify", "Admin: verify public-domain item"),
+        BotCommand("archive_unverify", "Admin: remove verified item"),
     ]
     try:
         await app.bot.set_my_commands(commands)
@@ -114,6 +120,11 @@ def build_application(settings: Settings):
     app.bot_data["tmdb"] = TMDBClient(settings.tmdb_api_key)
     app.bot_data["open_catalog"] = OpenFilmCatalog()
     app.bot_data["authorized_catalog"] = AuthorizedCatalog()
+    app.bot_data["viewing_sources"] = ViewingSources(
+        app.bot_data["db"],
+        app.bot_data["open_catalog"],
+        settings.youtube_api_key,
+    )
 
     conv = ConversationHandler(
         entry_points=[
@@ -163,6 +174,11 @@ def build_application(settings: Settings):
     app.add_handler(CommandHandler("stats", admin.stats))
     app.add_handler(CommandHandler("remove", admin.remove))
     app.add_handler(CommandHandler("broadcast", admin.broadcast))
+    app.add_handler(CommandHandler("channel_add", admin.channel_add))
+    app.add_handler(CommandHandler("channel_remove", admin.channel_remove))
+    app.add_handler(CommandHandler("channels", admin.channels))
+    app.add_handler(CommandHandler("archive_verify", admin.archive_verify))
+    app.add_handler(CommandHandler("archive_unverify", admin.archive_unverify))
     app.add_handler(MessageHandler(filters.VIDEO | filters.Document.ALL, admin.add_file))
     app.add_handler(
         CallbackQueryHandler(
