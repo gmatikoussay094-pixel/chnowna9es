@@ -1,0 +1,1 @@
+"""CINEMAX Telegram bot package."""
