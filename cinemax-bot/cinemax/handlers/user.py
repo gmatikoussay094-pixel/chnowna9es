@@ -277,7 +277,7 @@ async def show_details(target, context, media, item_id, lang):
                     InlineKeyboardButton(("▶️ Voir sur YouTube" if lang == "fr" else "▶️ YouTube"), url=source["url"])
                 ]]),
             )
-        elif watch_link:
+        elif watch_link or region_lines:
             provider_names = []
             if region_data:
                 for bucket, _label in bucket_labels:
