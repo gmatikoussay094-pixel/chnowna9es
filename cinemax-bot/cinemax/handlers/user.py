@@ -62,7 +62,37 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await q.message.reply_text(t(lang, "choose"), reply_markup=menu(lang))
         return
 
-    if q.data.startswith(("movie:", "tv:")):
+    if q.data.startswith("catalog:"):
+        index = int(q.data.split(":", 1)[1])
+        items = context.user_data.get("authorized_catalog_results", [])
+        if 0 <= index < len(items) and q.message:
+            item = items[index]
+            title = html.escape(item["title"])
+            synopsis = html.escape(item.get("synopsis") or "لا يوجد ملخص متاح.")
+            year = html.escape(item.get("year") or "—")
+            rating = html.escape(item["rating"])
+            caption = f"🎬 <b>{title}</b> ({year})\n⭐ التصنيف: {rating}\n\n{synopsis[:900]}"
+            buttons = InlineKeyboardMarkup([[InlineKeyboardButton("▶️ مشاهدة داخل Telegram", callback_data=f"play:{index}")]])
+            poster = item.get("poster_url")
+            if poster:
+                await q.message.reply_photo(poster, caption=caption, parse_mode="HTML", reply_markup=buttons)
+            else:
+                await q.message.reply_text(caption, parse_mode="HTML", reply_markup=buttons)
+        elif q.message:
+            await q.message.reply_text(t(lang, "not_found"))
+    elif q.data.startswith("play:"):
+        index = int(q.data.split(":",  1)[1])
+        items = context.user_data.get("authorized_catalog_results", [])
+        if 0 <= index < len(items) and q.message:
+            item = items[index]
+            try:
+                await q.message.reply_video(video=item["video_url"], caption="🎬 " + item["title"][:700], supports_streaming=True)
+            except Exception:
+                log.exception("Telegram could not fetch authorized video URL")
+                await q.message.reply_text("تعذّر تشغيل الفيديو من المصدر. يلزم رابط MP4 مباشر يدعم Telegram أو رفع الملف المرخّص إلى مكتبة CINEMAX.")
+        elif q.message:
+            await q.message.reply_text(t(lang, "not_found"))
+    elif q.data.startswith(("movie:", "tv:")):
         media, item_id = q.data.split(":")
         await show_details(q, context, media, int(item_id), lang)
     elif q.data.startswith("genre:"):
@@ -212,6 +242,34 @@ async def open_films_search(update, context):
             await update.message.reply_text(message, parse_mode="HTML")
     except Exception:
         log.exception("Open film catalog search failed")
+        await update.message.reply_text(t(lang, "error"))
+    return ConversationHandler.END
+
+
+
+async def authorized_catalog_search(update, context):
+    lang = lang_of(update, context)
+    query = (update.message.text or "").strip()
+    if not query or len(query) > 100:
+        await update.message.reply_text(t(lang, "no_results"))
+        return ConversationHandler.END
+    catalog = context.application.bot_data.get("authorized_catalog")
+    if not catalog or not catalog.enabled:
+        await update.message.reply_text("كتالوج المشاهدة المرخّص موش مربوط توّة. يلزم إعداد API رسمي من صاحب المحتوى.")
+        return ConversationHandler.END
+    try:
+        results = await catalog.search(query)
+        context.user_data["authorized_catalog_results"] = results
+        if not results:
+            await update.message.reply_text("ما لقيناش فيديو مباشر بتصنيف عائلي ورخصة تشغيل واضحة لهذا العنوان.")
+            return ConversationHandler.END
+        buttons = []
+        for index, item in enumerate(results[:8]):
+            label = f"{item['title'][:42]} ({item.get('year') or '—'})"
+            buttons.append([InlineKeyboardButton(label, callback_data=f"catalog:{index}")])
+        await update.message.reply_text("🎬 CINEMAX — اختار العمل للمشاهدة:", reply_markup=InlineKeyboardMarkup(buttons))
+    except Exception:
+        log.exception("Authorized catalog search failed")
         await update.message.reply_text(t(lang, "error"))
     return ConversationHandler.END
 
