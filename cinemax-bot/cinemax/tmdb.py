@@ -43,13 +43,10 @@ class TMDBClient:
         if media not in {"movie", "tv"}:
             raise ValueError("Unsupported media type")
 
-        # Videos can be appended to the main details response.
         data = await self.get(
             f"/{media}/{item_id}",
             append_to_response="videos",
         )
-
-        # Watch-provider availability is a separate TMDB endpoint.
         try:
             providers = await self.get(f"/{media}/{item_id}/watch/providers")
         except httpx.HTTPStatusError:
@@ -65,6 +62,14 @@ class TMDBClient:
             return await self.get("/trending/all/week", page=page)
         if category == "top":
             return await self.get("/movie/top_rated", page=page)
+        if category == "tunisian":
+            return await self.get(
+                "/discover/movie",
+                with_origin_country="TN",
+                sort_by="popularity.desc",
+                include_adult="false",
+                page=page,
+            )
         if category.startswith("genre:"):
             return await self.get(
                 "/discover/movie",
