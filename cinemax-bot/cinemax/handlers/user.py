@@ -200,6 +200,7 @@ async def open_films_search(update, context):
         for item in results:
             title = html.escape(item["title"])
             year = html.escape(item["year"] or "—")
+            rating = html.escape(item["rating"])
             item_url = html.escape(item["item_url"], quote=True)
             license_url = html.escape(item["license_url"], quote=True)
             message = (
