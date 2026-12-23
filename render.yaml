@@ -1,0 +1,24 @@
+services:
+  - type: worker
+    name: cinemax-telegram-bot
+    runtime: python
+    plan: starter
+    rootDir: cinemax-bot
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m cinemax.main
+    autoDeploy: true
+    disk:
+      name: cinemax-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/cinemax.db
+      - key: LOG_LEVEL
+        value: INFO
