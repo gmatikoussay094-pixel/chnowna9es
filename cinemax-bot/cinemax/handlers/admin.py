@@ -53,8 +53,10 @@ async def add_file(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     parts = (update.message.caption or "").split("|", 1)
-    title = parts[0].strip()[:160] if parts and parts[0].strip() else "Untitled"
-    description = parts[1].strip()[:1000] if len(parts) > 1 else ""
+    pending_title = context.user_data.pop("pending_tmdb_title", "Untitled")
+    pending_description = context.user_data.pop("pending_tmdb_description", "")
+    title = parts[0].strip()[:160] if parts and parts[0].strip() else pending_title
+    description = parts[1].strip()[:1000] if len(parts) > 1 else pending_description
     tmdb_id = context.user_data.pop("pending_tmdb_id", None)
     try:
         context.application.bot_data["db"].add_library(
@@ -99,7 +101,7 @@ async def channel_add(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update, context):
         return
     channel_id = context.args[0].strip() if context.args else ""
-    if not channel_id.startswith("UC") or len(channel_id) < 10:
+    if not (channel_id.startswith("UC") and len(channel_id) == 24 and channel_id[2:].isalnum()):
         await update.message.reply_text("استعمال: /channel_add UCxxxxxxxx. يلزم Channel ID رسمي يبدأ بـ UC.")
         return
     context.application.bot_data["db"].add_official_youtube_channel(
