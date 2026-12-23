@@ -21,6 +21,7 @@ from cinemax.catalog import AuthorizedCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
 from cinemax.tmdb import TMDBClient
+from cinemax.platform import PlatformStore
 
 log = logging.getLogger(__name__)
 
@@ -87,6 +88,11 @@ async def post_init(app: Application):
         BotCommand("channels", "Admin: list approved channels"),
         BotCommand("archive_verify", "Admin: verify public-domain item"),
         BotCommand("archive_unverify", "Admin: remove verified item"),
+        BotCommand("sponsor_add", "Admin: add a sponsored partner"),
+        BotCommand("sponsor_remove", "Admin: disable a sponsor"),
+        BotCommand("event_add", "Admin: add a cinema event"),
+        BotCommand("event_remove", "Admin: disable a cinema event"),
+        BotCommand("vip_grant", "Admin: grant a VIP membership"),
     ]
     try:
         await app.bot.set_my_commands(commands)
@@ -120,6 +126,7 @@ def build_application(settings: Settings):
     )
     app.bot_data["settings"] = settings
     app.bot_data["db"] = Database(settings.database_path)
+    app.bot_data["platform"] = PlatformStore(settings.database_path)
     app.bot_data["tmdb"] = TMDBClient(settings.tmdb_api_key)
     app.bot_data["open_catalog"] = OpenFilmCatalog()
     app.bot_data["authorized_catalog"] = AuthorizedCatalog()
@@ -182,6 +189,11 @@ def build_application(settings: Settings):
     app.add_handler(CommandHandler("channels", admin.channels))
     app.add_handler(CommandHandler("archive_verify", admin.archive_verify))
     app.add_handler(CommandHandler("archive_unverify", admin.archive_unverify))
+    app.add_handler(CommandHandler("sponsor_add", admin.sponsor_add))
+    app.add_handler(CommandHandler("sponsor_remove", admin.sponsor_remove))
+    app.add_handler(CommandHandler("event_add", admin.event_add))
+    app.add_handler(CommandHandler("event_remove", admin.event_remove))
+    app.add_handler(CommandHandler("vip_grant", admin.vip_grant))
     app.add_handler(MessageHandler(filters.VIDEO | filters.Document.ALL, admin.add_file))
     app.add_handler(
         CallbackQueryHandler(
