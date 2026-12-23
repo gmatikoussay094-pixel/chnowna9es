@@ -29,7 +29,6 @@ CREATE TABLE IF NOT EXISTS request_events (
  created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_library_title ON movie_library(title COLLATE NOCASE);
-CREATE INDEX IF NOT EXISTS idx_library_tmdb_id ON movie_library(tmdb_id);
 CREATE INDEX IF NOT EXISTS idx_request_events_user_time ON request_events(user_id, created_at);
 """
 
@@ -44,6 +43,7 @@ class Database:
             columns = {row["name"] for row in conn.execute("PRAGMA table_info(movie_library)")}
             if "tmdb_id" not in columns:
                 conn.execute("ALTER TABLE movie_library ADD COLUMN tmdb_id INTEGER")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_library_tmdb_id ON movie_library(tmdb_id)")
 
     @contextmanager
     def connect(self):
