@@ -111,3 +111,47 @@ python -m pytest -q
 This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB data and images are subject to TMDB terms. The free developer API is for non-commercial use with attribution; contact TMDB for commercial licensing before using this project primarily to generate revenue.
 
 Watch-provider availability is supplied through TMDB's JustWatch partnership. Retain the required JustWatch attribution and provider link.
+
+
+## CINEMAX Mini App platform
+
+The Telegram Mini App is served by the existing FastAPI webhook service at
+`/miniapp`. It adds a mobile-first cinema interface with TMDB discovery,
+Arabic-first search, title details, favorites, watch history, community ratings,
+a discovery roulette, sponsor placements and cinema-event links.
+
+### Required deployment setting
+
+Set `MINI_APP_URL` to the public HTTPS URL of the deployed service plus
+`/miniapp`, for example `https://your-service.onrender.com/miniapp`.
+The bot adds an **🍿 افتح CINEMAX** Web App button to its start menu.
+
+The API verifies Telegram's signed WebApp `initData` on every personalized
+request. Do not disable this check or accept a user ID supplied by the browser.
+
+### Partner and admin commands
+
+- `/sponsor_add TITLE | DESCRIPTION | IMAGE_HTTPS_URL_OR_- | TARGET_HTTPS_URL`
+- `/sponsor_remove ID`
+- `/event_add TITLE | VENUE | DATE_OR_TIME | OFFICIAL_TICKET_HTTPS_URL`
+- `/event_remove ID`
+- `/vip_grant TELEGRAM_USER_ID DAYS` (manual complimentary/test access only)
+
+Sponsor placements are labelled as advertising/partnerships in the Mini App.
+Event ticket links must point to the event organizer or authorized ticket seller.
+Do not use the sponsor feature for undisclosed paid endorsements.
+
+### Commercial features and limitations
+
+The current branch provides foundations for sponsor placements, partner event
+referrals, VIP-interest tracking, user engagement analytics, favorites and
+reviews. It does **not** process card payments, sell gift cards, create paid
+subscriptions, or guarantee affiliate commissions. Those require a selected
+payment/affiliate provider, legal review, provider approval and explicit
+commercial terms. VIP access is granted manually by an administrator for
+testing or complimentary access until a compliant billing integration is added.
+
+TMDB is used for discovery and metadata, not as a video source. Playback remains
+limited to administrator-owned files and content for which CINEMAX has explicit
+streaming/rebroadcast rights. TMDB commercial use and image attribution must be
+reviewed before monetizing the platform.
