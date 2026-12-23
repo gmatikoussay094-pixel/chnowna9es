@@ -14,6 +14,7 @@ from telegram.ext import (
 
 from cinemax.config import Settings
 from cinemax.db import Database
+from cinemax.open_catalog import OpenFilmCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
 from cinemax.tmdb import TMDBClient
@@ -104,6 +105,7 @@ def build_application(settings: Settings):
     app.bot_data["settings"] = settings
     app.bot_data["db"] = Database(settings.database_path)
     app.bot_data["tmdb"] = TMDBClient(settings.tmdb_api_key)
+    app.bot_data["open_catalog"] = OpenFilmCatalog()
 
     conv = ConversationHandler(
         entry_points=[
@@ -117,6 +119,11 @@ def build_application(settings: Settings):
                 & filters.Regex(r"^(📺 Chercher une série|📺 البحث عن مسلسلات)$"),
                 user.begin_tv,
             ),
+            MessageHandler(
+                filters.TEXT
+                & filters.Regex(r"^(🆓 Films sous licences ouvertes|🆓 أفلام بتراخيص مفتوحة)$"),
+                user.begin_open_films,
+            ),
         ],
         states={
             user.WAIT_MOVIE: [
@@ -124,6 +131,9 @@ def build_application(settings: Settings):
             ],
             user.WAIT_TV: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, user.tv_search)
+            ],
+            user.WAIT_OPEN: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, user.open_films_search)
             ],
         },
         fallbacks=[CommandHandler("cancel", cancel)],
