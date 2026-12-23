@@ -94,6 +94,12 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await q.message.reply_text("تعذّر تشغيل الفيديو من المصدر. يلزم رابط MP4 مباشر يدعم Telegram أو رفع الملف المرخّص إلى مكتبة CINEMAX.")
         elif q.message:
             await q.message.reply_text(t(lang, "not_found"))
+    elif q.data.startswith("season:"):
+        _, tv_id, season_number = q.data.split(":")
+        await show_season(q, context, int(tv_id), int(season_number), lang)
+    elif q.data.startswith("episode:"):
+        _, tv_id, season_number, episode_number = q.data.split(":")
+        await show_episode(q, context, int(tv_id), int(season_number), int(episode_number), lang)
     elif q.data.startswith(("movie:", "tv:")):
         media, item_id = q.data.split(":")
         await show_details(q, context, media, int(item_id), lang)
@@ -158,6 +164,17 @@ async def show_details(target, context, media, item_id, lang):
                 )
             watch_link = region_data.get("link")
 
+        season_buttons = []
+        if media == "tv":
+            for season in data.get("seasons", []):
+                season_number = season.get("season_number")
+                if season_number is not None and season_number >= 0:
+                    season_name = season.get("name") or f"Season {season_number}"
+                    season_buttons.append([InlineKeyboardButton(
+                        f"📺 {season_name[:45]}",
+                        callback_data=f"season:{item_id}:{season_number}",
+                    )])
+
         message = (
             f"🎬 <b>{html.escape(str(title))}</b>\n"
             f"📅 {html.escape(str(date[:4] if date != '—' else date))}  "
@@ -165,7 +182,7 @@ async def show_details(target, context, media, item_id, lang):
             f"🎭 {html.escape(genres)}\n\n"
             f"{html.escape(str(overview[:1500]))}"
         )
-        buttons = []
+        buttons = list(season_buttons)
         if trailer:
             buttons.append(
                 [InlineKeyboardButton(
@@ -200,6 +217,63 @@ async def show_details(target, context, media, item_id, lang):
             )
     except Exception:
         log.exception("TMDB detail lookup failed")
+        await target.message.reply_text(t(lang, "error"))
+
+
+async def show_season(target, context, tv_id, season_number, lang):
+    try:
+        data = await context.application.bot_data["tmdb"].season_details(tv_id, season_number)
+        episodes = data.get("episodes", [])
+        buttons = []
+        for episode in episodes[:30]:
+            number = episode.get("episode_number")
+            name = episode.get("name") or f"Episode {number}"
+            if number is not None:
+                buttons.append([InlineKeyboardButton(
+                    f"E{number}: {name[:42]}",
+                    callback_data=f"episode:{tv_id}:{season_number}:{number}",
+                )])
+        heading = data.get("name") or f"Season {season_number}"
+        await target.message.reply_text(
+            f"📺 <b>{html.escape(str(heading))}</b>\n"
+            f"عدد الحلقات: {len(episodes)}",
+            parse_mode="HTML",
+            reply_markup=InlineKeyboardMarkup(buttons) if buttons else None,
+        )
+    except Exception:
+        log.exception("TV season lookup failed")
+        await target.message.reply_text(t(lang, "error"))
+
+
+async def show_episode(target, context, tv_id, season_number, episode_number, lang):
+    try:
+        data = await context.application.bot_data["tmdb"].season_details(tv_id, season_number)
+        episode = next(
+            (item for item in data.get("episodes", [])
+             if item.get("episode_number") == episode_number),
+            None,
+        )
+        if not episode:
+            await target.message.reply_text(t(lang, "not_found"))
+            return
+        name = html.escape(str(episode.get("name") or f"Episode {episode_number}"))
+        overview = html.escape(str(episode.get("overview") or t(lang, "not_found")))
+        air_date = html.escape(str(episode.get("air_date") or "—"))
+        runtime = episode.get("runtime")
+        runtime_text = f"\n⏱️ {runtime} دقيقة" if runtime else ""
+        caption = (
+            f"🎞️ <b>{name}</b>\n"
+            f"📅 {air_date}{runtime_text}\n\n{overview[:1200]}"
+        )
+        still = episode.get("still_path")
+        if still:
+            await target.message.reply_photo(
+                IMAGE + still, caption=caption, parse_mode="HTML"
+            )
+        else:
+            await target.message.reply_text(caption, parse_mode="HTML")
+    except Exception:
+        log.exception("TV episode lookup failed")
         await target.message.reply_text(t(lang, "error"))
 
 
