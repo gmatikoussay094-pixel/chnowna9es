@@ -14,6 +14,7 @@ def menu(lang):
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
         [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
+        [KeyboardButton(t(lang, "tv_genres"))],
         [KeyboardButton(t(lang, "open_films"))],
         [KeyboardButton("🎞️ مشاهدة داخل البوت")],
         [KeyboardButton(t(lang, "trailers")), KeyboardButton(t(lang, "streaming"))],
@@ -98,6 +99,8 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await show_details(q, context, media, int(item_id), lang)
     elif q.data.startswith("genre:"):
         await browse_callback(q, context, "genre:" + q.data.split(":", 1)[1], lang)
+    elif q.data.startswith("tvgenre:"):
+        await browse_callback(q, context, "tvgenre:" + q.data.split(":", 1)[1], lang)
     elif q.data.startswith("lib:"):
         item_id = int(q.data.split(":", 1)[1])
         rows = db.library()
@@ -151,7 +154,7 @@ async def show_details(target, context, media, item_id, lang):
                     groups.append(f"{label}: {', '.join(names[:8])}")
             if groups:
                 region_lines.append(
-                    "<b>🇫🇷 فرنسا (FR)</b> — " + html.escape(" | ".join(groups))
+                    "<b>🇹🇳 تونس (TN)</b> — " + html.escape(" | ".join(groups))
                 )
             watch_link = region_data.get("link")
 
@@ -326,14 +329,21 @@ async def tv_search(update, context):
 
 async def browse_callback(q, context, category, lang):
     try:
-        data = await context.application.bot_data["tmdb"].discover(category)
+        if category.startswith("tvgenre:"):
+            media = "tv"
+            data = await context.application.bot_data["tmdb"].discover_tv_genre(
+                int(category.split(":", 1)[1])
+            )
+        else:
+            media = "movie"
+            data = await context.application.bot_data["tmdb"].discover(category)
         buttons = []
         for item in data.get("results", [])[:10]:
             title = item.get("title") or item.get("name") or "—"
             buttons.append(
                 [InlineKeyboardButton(
                     title[:55],
-                    callback_data=f"movie:{item['id']}",
+                    callback_data=f"{media}:{item['id']}",
                 )]
             )
         await q.message.reply_text(
@@ -345,19 +355,20 @@ async def browse_callback(q, context, category, lang):
         await q.message.reply_text(t(lang, "error"))
 
 
-async def show_genres(update, context):
+async def show_genres(update, context, media="movie"):
     lang = lang_of(update, context)
     try:
-        data = await context.application.bot_data["tmdb"].genres()
+        data = await context.application.bot_data["tmdb"].genres(media)
         buttons = [
             [InlineKeyboardButton(
                 genre["name"],
-                callback_data=f"genre:{genre['id']}",
+                callback_data=f"{'tvgenre' if media == 'tv' else 'genre'}:{genre['id']}",
             )]
             for genre in data.get("genres", [])[:20]
         ]
+        label = t(lang, "tv_genres") if media == "tv" else t(lang, "genres")
         await update.message.reply_text(
-            t(lang, "genres"),
+            label,
             reply_markup=InlineKeyboardMarkup(buttons),
         )
     except Exception:
