@@ -14,7 +14,7 @@ from telegram.ext import (
 
 from cinemax.config import Settings
 from cinemax.db import Database
-from cinemax.open_catalog import OpenFilmCatalog
+from cinemax.open_catalog import OpenFilmCatalog\nfrom cinemax.catalog import AuthorizedCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
 from cinemax.tmdb import TMDBClient
@@ -105,7 +105,7 @@ def build_application(settings: Settings):
     app.bot_data["settings"] = settings
     app.bot_data["db"] = Database(settings.database_path)
     app.bot_data["tmdb"] = TMDBClient(settings.tmdb_api_key)
-    app.bot_data["open_catalog"] = OpenFilmCatalog()
+    app.bot_data["open_catalog"] = OpenFilmCatalog()\n    app.bot_data["authorized_catalog"] = AuthorizedCatalog()
 
     conv = ConversationHandler(
         entry_points=[
@@ -151,7 +151,7 @@ def build_application(settings: Settings):
     app.add_handler(
         CallbackQueryHandler(
             user.callback,
-            pattern=r"^(lang:|movie:|tv:|genre:|lib:)",
+            pattern=r"^(lang:|movie:|tv:|genre:|lib:|catalog:|play:)",
         )
     )
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_router))
