@@ -1,4 +1,5 @@
 import logging
+import re
 from urllib.parse import urlparse
 
 from telegram import Update
@@ -101,7 +102,7 @@ async def channel_add(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update, context):
         return
     channel_id = context.args[0].strip() if context.args else ""
-    if not (channel_id.startswith("UC") and len(channel_id) == 24 and channel_id[2:].isalnum()):
+    if not re.fullmatch(r"UC[A-Za-z0-9_-]{22}", channel_id):
         await update.message.reply_text("استعمال: /channel_add UCxxxxxxxx. يلزم Channel ID رسمي يبدأ بـ UC.")
         return
     context.application.bot_data["db"].add_official_youtube_channel(
