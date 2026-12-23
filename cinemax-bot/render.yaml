@@ -1,16 +1,13 @@
 services:
-  - type: worker
+  - type: web
     name: cinemax-telegram-bot
     runtime: python
-    plan: starter
+    plan: free
     rootDir: cinemax-bot
     buildCommand: pip install -r requirements.txt
-    startCommand: python -m cinemax.main
+    startCommand: uvicorn cinemax.web:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     autoDeploy: true
-    disk:
-      name: cinemax-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: TELEGRAM_BOT_TOKEN
         sync: false
@@ -18,7 +15,9 @@ services:
         sync: false
       - key: ADMIN_ID
         sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
       - key: DATABASE_PATH
-        value: /var/data/cinemax.db
+        value: cinemax.db
       - key: LOG_LEVEL
         value: INFO
