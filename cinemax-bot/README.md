@@ -1,32 +1,33 @@
 # CINEMAX — Telegram Movie & TV Bot
 
-CINEMAX is a bilingual Arabic/French Telegram discovery bot powered by the TMDB API.
+CINEMAX is a bilingual Arabic/French Telegram discovery bot powered by TMDB.
 
 ## Features
 
-- Search movies and TV series by title.
-- View descriptions, release dates, genres, ratings and posters.
-- Open official YouTube trailers when TMDB lists one.
-- View Tunisia watch-provider availability when TMDB has data for the title.
-- Browse weekly trending titles, top-rated movies and movie genres.
-- Admin-only private catalog for media the administrator is legally authorized to distribute.
-- SQLite user/language settings and catalog metadata.
-- Telegram webhook hosting on Render's free Web Service plan.
+- Search movies and TV series in Arabic or French, with selectable TMDB results.
+- Display poster, release year, TMDB rating, synopsis and official trailer.
+- Ordered viewing lookup: private Telegram `file_id` library → administrator-verified public-domain Internet Archive items → YouTube results from administrator-approved official channels → TMDB Watch Providers for Tunisia (TN), with JustWatch attribution.
+- Browse weekly trending titles, top-rated movies, Tunisian titles and genres.
+- Admin-only catalog management, official YouTube channel allowlist and manually reviewed public-domain item registry.
+- SQLite migrations, bounded in-memory TMDB cache and per-user request limits.
+- Existing webhook deployment retained; optional Render Background Worker configuration is provided separately.
 
-## Legal and attribution notes
+## Viewing-source rules
 
-CINEMAX does not scrape piracy websites or provide unauthorized downloads. Only add media you own or are licensed to distribute.
+1. **Private library:** only media uploaded by an administrator and linked to a TMDB ID is sent using Telegram's stored `file_id`. CINEMAX does not download or store video files on its server. Files above 50 MB are rejected because they may exceed Telegram Bot API cloud sending limits.
+2. **Internet Archive:** results are considered only when an administrator has manually reviewed the public-domain status and added the identifier to the allowlist. Archive metadata is uploader-supplied and is not legal proof by itself. Use `/archive_verify` only after checking reliable rights evidence.
+3. **YouTube:** the YouTube Data API searches only channel IDs explicitly approved by an administrator. CINEMAX returns the official YouTube watch link; it does not download or extract video streams.
+4. **TMDB / JustWatch:** Tunisia watch-provider availability is shown as the final fallback. Availability data and the supplied JustWatch link may be incomplete or change.
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB data and images are subject to the applicable TMDB terms. The free developer API is for non-commercial use with attribution; contact TMDB for a commercial license before using this project primarily to generate revenue.
-
-Watch-provider availability is supplied through TMDB's JustWatch partnership. Retain the required JustWatch attribution and link provided by TMDB.
+CINEMAX does not scrape piracy websites, extract hidden media URLs, bypass DRM/paywalls, or redistribute unauthorized content.
 
 ## Requirements
 
 - Python 3.12+
 - Telegram bot token from [@BotFather](https://t.me/BotFather)
 - TMDB API key from a TMDB account
-- Your numeric Telegram user ID for admin access
+- Numeric Telegram user ID(s) in `ADMIN_ID`
+- Optional YouTube Data API v3 key in `YOUTUBE_API_KEY`
 
 ## Local setup (long polling)
 
@@ -44,43 +45,57 @@ Watch-provider availability is supplied through TMDB's JustWatch partnership. Re
    python -m cinemax.main
    ```
 
-Never commit `.env` or share your Telegram token in chat.
+Never commit `.env` or share your Telegram token/API keys in chat.
 
-## Commands
+## User commands
 
 - `/start` — open CINEMAX.
 - `/help` — show the main menu.
-- `/addmovie` — admin-only: instructions for adding an authorized video/document.
-- `/stats` — admin-only: user and library counts.
-- `/remove ID` — admin-only: remove a library entry.
-- `/broadcast TEXT` — admin-only: send an announcement.
+- `/sources` — show open-film discovery sources.
 - `/cancel` — cancel a title search.
 
-The library stores Telegram file references. It is not a public movie-download feature.
+## Admin commands
 
-## Deploy on Render Free
+All admin commands are protected by `ADMIN_ID` (comma-separated IDs supported).
 
-The `render.yaml` Blueprint is configured as a **Free Web Service** using Telegram webhooks (not long polling).
+- `/addmovie TMDB_ID` — start adding a video linked to a TMDB movie ID; send the video after the command. Optional caption: `TITLE | DESCRIPTION`.
+- `/remove ID` — remove a private library entry by its local database ID.
+- `/stats` — user and library counts.
+- `/broadcast TEXT` — send an announcement.
+- `/channel_add UCxxxxxxxx` — approve an official YouTube channel ID.
+- `/channel_remove UCxxxxxxxx` — remove an approved channel.
+- `/channels` — list approved channel IDs.
+- `/archive_verify IDENTIFIER | TITLE | HTTPS_EVIDENCE_URL` — add an Internet Archive item after manual public-domain rights review.
+- `/archive_unverify IDENTIFIER` — remove an item from the verified allowlist.
 
-1. In Render, choose **New → Blueprint** and connect this repository.
-2. Set Blueprint Path to `cinemax-bot/render.yaml`.
-3. Apply the Blueprint. It creates `cinemax-telegram-bot` as a Free Web Service.
-4. Add these environment variables to the service:
-   - `TELEGRAM_BOT_TOKEN`: token from BotFather.
-   - `TMDB_API_KEY`: TMDB API key.
-   - `ADMIN_ID`: numeric Telegram user ID.
-   - `WEBHOOK_SECRET`: a private random string of 32–64 characters using only letters, numbers, underscores or hyphens.
-5. Save changes and deploy. Render supplies `RENDER_EXTERNAL_URL`; the app registers `/telegram/webhook` automatically.
-6. Open `https://YOUR-RENDER-SERVICE.onrender.com/health`; it should return `{"status":"ok"}`.
-7. Open the Telegram bot and send `/start`.
+A YouTube channel ID must start with `UC`; use the channel's actual ID, not a display name or unverified handle. The YouTube API key is optional; without it, YouTube discovery is skipped.
 
-Do not create a separate Web Service manually if the Blueprint has already created it. Do not use a paid instance or add a payment card for the Free plan.
+## Database and caching
 
-### Free-plan limitations
+SQLite is the default and existing databases are migrated automatically to add `tmdb_id`, official channel, verified archive and rate-limit tables. TMDB responses are cached in memory for five minutes (bounded to 1,000 entries). Per-user requests are limited to 8 searches or 12 detail requests per 60-second window.
 
-- Render Free Web Services may sleep after 15 minutes without inbound traffic. Telegram updates can wake the service, so the first response after sleep may be delayed.
-- The free service has an ephemeral filesystem. The SQLite database and private catalog metadata can be lost on redeploy, restart, or instance replacement. Do not use this setup as the only copy of important records.
-- Free instances have resource and usage limits and are not a guaranteed always-on production host.
+For durable production data, use a persistent disk or a managed PostgreSQL database before relying on the bot for important records. Render's ephemeral filesystem can lose SQLite data on restart/redeploy.
+
+## Render deployment
+
+### Existing webhook Web Service (kept for compatibility)
+
+The existing `render.yaml` remains a Free Web Service using FastAPI + Telegram webhook. Configure:
+
+- `TELEGRAM_BOT_TOKEN`
+- `TMDB_API_KEY`
+- `YOUTUBE_API_KEY` (optional)
+- `ADMIN_ID`
+- `WEBHOOK_SECRET`
+- Optional authorized-catalog environment variables already documented in `AUTHORIZED_CATALOG_INTEGRATION.md`
+
+The `/health` endpoint remains available. Render Free Web Services may sleep and have ephemeral filesystems.
+
+### Optional Background Worker
+
+An alternative blueprint is available at `render-worker.yaml`. It uses Telegram long polling and starts with `python -m cinemax.main`. Deploy **either** the webhook Web Service **or** the Background Worker for a given bot token, never both at once, because Telegram cannot use a webhook and long polling simultaneously for the same bot.
+
+Render Background Workers may require a paid instance depending on the current Render plan. Check the price shown in Render before creating one. The worker configuration does not require `WEBHOOK_SECRET`.
 
 ## Tests
 
@@ -91,4 +106,8 @@ python -m compileall -q cinemax
 python -m pytest -q
 ```
 
-GitHub Actions runs these checks automatically for changes to this project.
+## TMDB / JustWatch attribution
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB data and images are subject to TMDB terms. The free developer API is for non-commercial use with attribution; contact TMDB for commercial licensing before using this project primarily to generate revenue.
+
+Watch-provider availability is supplied through TMDB's JustWatch partnership. Retain the required JustWatch attribution and provider link.
