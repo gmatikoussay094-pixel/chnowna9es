@@ -93,7 +93,7 @@ The `/health` endpoint remains available. Render Free Web Services may sleep and
 
 ### Optional Background Worker
 
-An alternative blueprint is available at `render-worker.yaml`. It uses Telegram long polling and starts with `python -m cinemax.main`. Deploy **either** the webhook Web Service **or** the Background Worker for a given bot token, never both at once, because Telegram cannot use a webhook and long polling simultaneously for the same bot.
+An alternative blueprint is available at `render-worker.yaml`. It uses Telegram long polling and starts with `cd cinemax-bot && python -m cinemax.main`. Deploy **either** the webhook Web Service **or** the Background Worker for a given bot token, never both at once, because Telegram cannot use a webhook and long polling simultaneously for the same bot.
 
 Render Background Workers may require a paid instance depending on the current Render plan. Check the price shown in Render before creating one. The worker configuration does not require `WEBHOOK_SECRET`.
 
