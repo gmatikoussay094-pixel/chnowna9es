@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: starter
     buildCommand: pip install -r cinemax-bot/requirements.txt
-    startCommand: python -m cinemax.main
+    startCommand: cd cinemax-bot && python -m cinemax.main
     autoDeploy: true
     envVars:
       - key: TELEGRAM_BOT_TOKEN
