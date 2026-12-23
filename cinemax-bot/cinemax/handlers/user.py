@@ -95,29 +95,42 @@ async def show_details(target, context, media, item_id, lang):
             ),
             None,
         )
-        providers = data.get("watch/providers", {}).get("results", {}).get("TN", {})
-        provider_groups = []
-        for bucket, label in (
+        all_regions = data.get("watch/providers", {}).get("results", {})
+        region_lines = []
+        watch_link = None
+        bucket_labels = (
             ("flatrate", "اشتراك"),
             ("free", "مجاني"),
             ("ads", "مجاني بإعلانات"),
             ("rent", "كراء"),
             ("buy", "شراء"),
-        ):
-            names = list(dict.fromkeys(
-                provider.get("provider_name", "")
-                for provider in providers.get(bucket, [])
-                if provider.get("provider_name")
-            ))
-            if names:
-                provider_groups.append(f"{label}: {', '.join(names)}")
+        )
+        # TMDB availability is country-specific; show several regions.
+        for region_code, region_data in sorted(all_regions.items()):
+            groups = []
+            for bucket, label in bucket_labels:
+                names = list(dict.fromkeys(
+                    provider.get("provider_name", "")
+                    for provider in region_data.get(bucket, [])
+                    if provider.get("provider_name")
+                ))
+                if names:
+                    groups.append(f"{label}: {', '.join(names[:5])}")
+            if groups:
+                region_lines.append(
+                    f"<b>{html.escape(region_code)}</b> — " + html.escape(" | ".join(groups))
+                )
+                if not watch_link:
+                    watch_link = region_data.get("link")
+            if len(region_lines) >= 8:
+                break
 
         message = (
             f"🎬 <b>{html.escape(str(title))}</b>\n"
             f"📅 {html.escape(str(date[:4] if date != '—' else date))}  "
             f"⭐ {html.escape(str(rating))}/10\n"
             f"🎭 {html.escape(genres)}\n\n"
-            f"{html.escape(str(overview[:1800]))}"
+            f"{html.escape(str(overview[:1500]))}"
         )
         buttons = []
         if trailer:
@@ -127,12 +140,11 @@ async def show_details(target, context, media, item_id, lang):
                     url="https://www.youtube.com/watch?v=" + trailer["key"],
                 )]
             )
-        if provider_groups:
-            message += "\n\n📺 <b>المشاهدة في تونس:</b>\n" + html.escape("\n".join(provider_groups))
+        if region_lines:
+            message += "\n\n🌍 <b>توفر المشاهدة حسب البلدان:</b>\n" + "\n".join(region_lines)
         else:
             message += "\n\n" + t(lang, "stream_none")
 
-        watch_link = providers.get("link")
         if watch_link:
             buttons.append(
                 [InlineKeyboardButton("🌍 منصّات المشاهدة الرسمية", url=watch_link)]
