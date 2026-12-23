@@ -6,7 +6,7 @@ from cinemax.i18n import t
 from cinemax.tmdb import IMAGE
 
 log = logging.getLogger(__name__)
-WAIT_MOVIE, WAIT_TV, WAIT_ADD, WAIT_OPEN = range(4)
+WAIT_MOVIE, WAIT_TV, WAIT_ADD, WAIT_OPEN, WAIT_CATALOG = range(5)
 
 
 def menu(lang):
@@ -14,7 +14,7 @@ def menu(lang):
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
         [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
-        [KeyboardButton(t(lang, "open_films"))],
+        [KeyboardButton(t(lang, "open_films"))],\n        [KeyboardButton("🎞️ مشاهدة داخل البوت")],
         [KeyboardButton(t(lang, "trailers")), KeyboardButton(t(lang, "streaming"))],
         [KeyboardButton(t(lang, "library")), KeyboardButton(t(lang, "settings"))],
         [KeyboardButton(t(lang, "about"))],
@@ -209,7 +209,7 @@ async def begin_tv(update, context):
     return WAIT_TV
 
 
-async def begin_open_films(update, context):
+async def begin_authorized_catalog(update, context):\n    await update.message.reply_text("اكتب اسم الفيلم أو المسلسل المرخّص اللي تحب تشاهده:")\n    return WAIT_CATALOG\n\n\nasync def begin_open_films(update, context):
     await update.message.reply_text(t(lang_of(update, context), "send_open_title"))
     return WAIT_OPEN
 
