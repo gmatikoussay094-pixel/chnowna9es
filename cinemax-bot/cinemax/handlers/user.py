@@ -178,6 +178,42 @@ async def begin_tv(update, context):
     return WAIT_TV
 
 
+async def begin_open_films(update, context):
+    await update.message.reply_text(t(lang_of(update, context), "send_open_title"))
+    return WAIT_OPEN
+
+
+async def open_films_search(update, context):
+    lang = lang_of(update, context)
+    query = (update.message.text or "").strip()
+    if query == "*":
+        query = ""
+    if len(query) > 100:
+        await update.message.reply_text(t(lang, "no_results"))
+        return ConversationHandler.END
+    try:
+        results = await context.application.bot_data["open_catalog"].search(query, rows=8)
+        if not results:
+            await update.message.reply_text(t(lang, "open_none"))
+            return ConversationHandler.END
+        for item in results:
+            title = html.escape(item["title"])
+            year = html.escape(item["year"] or "—")
+            item_url = html.escape(item["item_url"], quote=True)
+            license_url = html.escape(item["license_url"], quote=True)
+            message = (
+                f"🎬 <b>{title}</b> ({year})\\n"
+                "📜 رخصة معلنة من رافع الملف؛ يلزم التثبت من شروطها قبل إعادة النشر.\\n"
+                f'<a href="{item_url}">صفحة الفيلم / المشاهدة عند المصدر</a>\\n'
+                f'<a href="{license_url}">تفاصيل الرخصة</a>'
+            )
+            await update.message.reply_text(message, parse_mode="HTML")
+    except Exception:
+        log.exception("Open film catalog search failed")
+        await update.message.reply_text(t(lang, "error"))
+    return ConversationHandler.END
+
+
 async def search_result(update, context, media):
     lang = lang_of(update, context)
     query = (update.message.text or "").strip()
