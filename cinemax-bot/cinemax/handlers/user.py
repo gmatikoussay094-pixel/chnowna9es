@@ -106,8 +106,8 @@ async def show_details(target, context, media, item_id, lang):
             ("rent", "كراء"),
             ("buy", "شراء"),
         )
-        # CINEMAX default streaming availability region: France.
-        region_data = all_regions.get("FR")
+        # CINEMAX default streaming availability region: Tunisia.
+        region_data = all_regions.get("TN")
         if region_data:
             groups = []
             for bucket, label in bucket_labels:
