@@ -52,7 +52,9 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if message_text == t(lang, "streaming"):
         return await update.message.reply_text(t(lang, "stream_none"))
     if message_text == t(lang, "genres"):
-        return await user.show_genres(update, context)
+        return await user.show_genres(update, context, "movie")
+    if message_text == t(lang, "tv_genres"):
+        return await user.show_genres(update, context, "tv")
     if message_text == t(lang, "trailers"):
         return await update.message.reply_text(
             "Search for a title; its official trailer appears on the title page."
@@ -162,7 +164,7 @@ def build_application(settings: Settings):
     app.add_handler(
         CallbackQueryHandler(
             user.callback,
-            pattern=r"^(lang:|movie:|tv:|genre:|lib:|catalog:|play:)",
+            pattern=r"^(lang:|movie:|tv:|genre:|tvgenre:|season:|episode:|lib:|catalog:|play:)",
         )
     )
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_router))
