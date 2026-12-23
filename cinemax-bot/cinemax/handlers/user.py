@@ -31,7 +31,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db.touch_user(telegram_user.id, telegram_user.username)
     lang = db.language(telegram_user.id)
     await update.message.reply_text(
-        t(lang, "welcome") + "\\n\\n" + t(lang, "choose"),
+        t(lang, "welcome") + "\n\n" + t(lang, "choose"),
         reply_markup=menu(lang),
     )
 
@@ -113,10 +113,10 @@ async def show_details(target, context, media, item_id, lang):
                 provider_groups.append(f"{label}: {', '.join(names)}")
 
         message = (
-            f"🎬 <b>{html.escape(str(title))}</b>\\n"
+            f"🎬 <b>{html.escape(str(title))}</b>\n"
             f"📅 {html.escape(str(date[:4] if date != '—' else date))}  "
-            f"⭐ {html.escape(str(rating))}/10\\n"
-            f"🎭 {html.escape(genres)}\\n\\n"
+            f"⭐ {html.escape(str(rating))}/10\n"
+            f"🎭 {html.escape(genres)}\n\n"
             f"{html.escape(str(overview[:1800]))}"
         )
         buttons = []
@@ -128,9 +128,9 @@ async def show_details(target, context, media, item_id, lang):
                 )]
             )
         if provider_groups:
-            message += "\\n\\n📺 <b>المشاهدة في تونس:</b>\\n" + html.escape("\\n".join(provider_groups))
+            message += "\n\n📺 <b>المشاهدة في تونس:</b>\n" + html.escape("\n".join(provider_groups))
         else:
-            message += "\\n\\n" + t(lang, "stream_none")
+            message += "\n\n" + t(lang, "stream_none")
 
         watch_link = providers.get("link")
         if watch_link:
