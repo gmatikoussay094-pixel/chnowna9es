@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b12"><title>CINEMAX</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#141824;--muted:#9ba4b7;--gold:#e8b85b;--line:#252c3b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2132 0,#090b12 52%);color:#f5f6fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 0 84px}
+header{padding:20px 17px 12px;position:sticky;top:0;background:#090b12ed;backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between}.brand b{font-size:22px;letter-spacing:2px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.search{display:flex;gap:8px;margin-top:16px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:white;border-radius:13px;padding:13px;font-size:15px}.search button,.pill{background:var(--gold);border:0;color:#16120a;border-radius:12px;padding:0 16px;font-weight:700}
+main{padding:16px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.section-head h2{font-size:17px;margin:0}.section-head small{color:var(--muted)}
+.hero{background:linear-gradient(110deg,#20283a,#111522);border:1px solid var(--line);border-radius:18px;padding:18px;margin:8px 0 18px}.hero h1{font-size:23px;margin:0 0 8px}.hero p{font-size:13px;color:#b8c0cf;margin:0 0 14px;line-height:1.7}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 12px}.tabs button{white-space:nowrap;background:#171d2a;color:#dce1ec;border:1px solid var(--line);border-radius:20px;padding:9px 14px}.tabs button.active{background:#e8b85b;color:#17120a}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.movie{min-width:0;cursor:pointer}.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1c2230}.movie strong{display:block;font-size:12px;line-height:1.4;margin-top:6px;max-height:34px;overflow:hidden}.movie small{color:var(--muted);font-size:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:28px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#101521f2;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:#b9c1d1;font-size:11px;display:grid;gap:3px;justify-items:center}nav button.active{color:var(--gold)}nav i{font-style:normal;font-size:19px}
+.modal{position:fixed;inset:0;background:#05070beF;z-index:20;overflow:auto;padding:18px;display:none}.modal.open{display:block}.close{float:left;background:#252c3b;color:white;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.detail-poster{width:118px;border-radius:12px;float:right;margin:0 0 12px 14px}.detail h2{margin-top:8px}.action{display:inline-block;background:var(--gold);color:#17120a;text-decoration:none;padding:11px 14px;border-radius:11px;border:0;font-weight:700;margin:5px 3px}.secondary{background:#20283a;color:#eee;border:1px solid var(--line)}.sponsor{display:flex;gap:12px;align-items:center}.sponsor img{width:76px;height:76px;object-fit:cover;border-radius:12px}.sponsor a{color:var(--gold)}.notice{font-size:11px;color:var(--muted);line-height:1.6}
+@media(min-width:650px){main{max-width:900px;margin:auto}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="brand"><div><b><span>◆</span> CINEMAX</b><div class="sub" id="welcome">عالم السينما بين يديك</div></div><button class="pill" id="roulette">🎲 اختارلي</button></div>
+<div class="search"><input id="query" placeholder="فتّش على فيلم أو مسلسل..."><button id="searchBtn">بحث</button></div></header>
+<main id="app"><div class="hero"><h1>اكتشف حكاية جديدة</h1><p>أفلام ومسلسلات، تقييمات، قوائمك الخاصة ومصادر المشاهدة الرسمية.</p><button class="action" id="startExplore">اكتشف الآن</button></div>
+<div class="tabs" id="tabs"><button class="active" data-cat="trending">🔥 رائج</button><button data-cat="top">⭐ الأعلى تقييماً</button><button data-cat="tunisian">🇹🇳 تونسي</button><button data-cat="movie">🎬 أفلام</button><button data-cat="tv">📺 مسلسلات</button></div>
+<div class="section-head"><h2 id="sectionTitle">الأكثر رواجاً</h2><small id="count"></small></div><div class="grid" id="movies"></div>
+<section id="extras"><div class="section-head"><h2>✨ اختيارات CINEMAX</h2><small>إعلانات وشراكات</small></div><div id="sponsors"></div></section>
+</main>
+<div class="modal" id="modal"><button class="close" id="close">×</button><div id="detail" class="detail"></div></div>
+<nav><button class="active" data-page="home"><i>⌂</i>الرئيسية</button><button data-page="favorites"><i>♡</i>مكتبتي</button><button data-page="history"><i>◷</i>شاهدت</button><button data-page="events"><i>🎟</i>فعاليات</button><button data-page="vip"><i>♛</i>VIP</button></nav>
+<script src="app.js"></script></body></html>
