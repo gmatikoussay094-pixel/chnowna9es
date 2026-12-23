@@ -13,9 +13,10 @@ def menu(lang):
     rows = [
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
-        [KeyboardButton(t(lang, "genres")), KeyboardButton(t(lang, "trailers"))],
-        [KeyboardButton(t(lang, "streaming")), KeyboardButton(t(lang, "library"))],
-        [KeyboardButton(t(lang, "settings")), KeyboardButton(t(lang, "about"))],
+        [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
+        [KeyboardButton(t(lang, "trailers")), KeyboardButton(t(lang, "streaming"))],
+        [KeyboardButton(t(lang, "library")), KeyboardButton(t(lang, "settings"))],
+        [KeyboardButton(t(lang, "about"))],
     ]
     return ReplyKeyboardMarkup(rows, resize_keyboard=True)
 
@@ -30,7 +31,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db.touch_user(telegram_user.id, telegram_user.username)
     lang = db.language(telegram_user.id)
     await update.message.reply_text(
-        t(lang, "welcome") + "\n\n" + t(lang, "choose"),
+        t(lang, "welcome") + "\\n\\n" + t(lang, "choose"),
         reply_markup=menu(lang),
     )
 
@@ -95,20 +96,27 @@ async def show_details(target, context, media, item_id, lang):
             None,
         )
         providers = data.get("watch/providers", {}).get("results", {}).get("TN", {})
-        stream = []
-        for bucket in ("flatrate", "rent", "buy"):
-            stream.extend(
+        provider_groups = []
+        for bucket, label in (
+            ("flatrate", "اشتراك"),
+            ("free", "مجاني"),
+            ("ads", "مجاني بإعلانات"),
+            ("rent", "كراء"),
+            ("buy", "شراء"),
+        ):
+            names = list(dict.fromkeys(
                 provider.get("provider_name", "")
                 for provider in providers.get(bucket, [])
                 if provider.get("provider_name")
-            )
+            ))
+            if names:
+                provider_groups.append(f"{label}: {', '.join(names)}")
 
-        # Escape all TMDB-provided strings before using Telegram HTML parse mode.
         message = (
-            f"🎬 <b>{html.escape(str(title))}</b>\n"
+            f"🎬 <b>{html.escape(str(title))}</b>\\n"
             f"📅 {html.escape(str(date[:4] if date != '—' else date))}  "
-            f"⭐ {html.escape(str(rating))}/10\n"
-            f"🎭 {html.escape(genres)}\n\n"
+            f"⭐ {html.escape(str(rating))}/10\\n"
+            f"🎭 {html.escape(genres)}\\n\\n"
             f"{html.escape(str(overview[:1800]))}"
         )
         buttons = []
@@ -119,15 +127,16 @@ async def show_details(target, context, media, item_id, lang):
                     url="https://www.youtube.com/watch?v=" + trailer["key"],
                 )]
             )
-        if stream:
-            buttons.append(
-                [InlineKeyboardButton(
-                    "🌍 " + ", ".join(dict.fromkeys(stream))[:60],
-                    url=providers.get("link", "https://www.themoviedb.org/"),
-                )]
-            )
+        if provider_groups:
+            message += "\\n\\n📺 <b>المشاهدة في تونس:</b>\\n" + html.escape("\\n".join(provider_groups))
         else:
-            message += "\n\n" + t(lang, "stream_none")
+            message += "\\n\\n" + t(lang, "stream_none")
+
+        watch_link = providers.get("link")
+        if watch_link:
+            buttons.append(
+                [InlineKeyboardButton("🌍 منصّات المشاهدة الرسمية", url=watch_link)]
+            )
 
         poster = data.get("poster_path")
         markup = InlineKeyboardMarkup(buttons) if buttons else None
