@@ -1,20 +1,22 @@
 import logging
+
 from dotenv import load_dotenv
-from telegram import Update
+from telegram import BotCommand, Update
 from telegram.ext import (
     Application,
-    CommandHandler,
-    MessageHandler,
     CallbackQueryHandler,
+    CommandHandler,
     ConversationHandler,
     ContextTypes,
+    MessageHandler,
     filters,
 )
+
 from cinemax.config import Settings
 from cinemax.db import Database
-from cinemax.tmdb import TMDBClient
+from cinemax.handlers import admin, user
 from cinemax.i18n import t
-from cinemax.handlers import user, admin
+from cinemax.tmdb import TMDBClient
 
 log = logging.getLogger(__name__)
 
@@ -54,16 +56,24 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def post_init(app: Application):
-    await app.bot.set_my_commands(
-        [
-            ("start", "Open CINEMAX"),
-            ("help", "Help"),
-            ("addmovie", "Admin: add authorized file"),
-            ("stats", "Admin: statistics"),
-            ("remove", "Admin: remove library item"),
-            ("broadcast", "Admin: announcement"),
-        ]
-    )
+    # Confirm the configured token belongs to a reachable Telegram bot.
+    me = await app.bot.get_me()
+    log.info("Telegram bot authenticated as @%s (id=%s)", me.username, me.id)
+
+    commands = [
+        BotCommand("start", "Open CINEMAX"),
+        BotCommand("help", "Help"),
+        BotCommand("addmovie", "Admin: add authorized file"),
+        BotCommand("stats", "Admin: statistics"),
+        BotCommand("remove", "Admin: remove library item"),
+        BotCommand("broadcast", "Admin: announcement"),
+    ]
+    try:
+        await app.bot.set_my_commands(commands)
+        log.info("Telegram command menu configured")
+    except Exception:
+        # A command-menu failure must not prevent the bot from polling updates.
+        log.exception("Could not configure Telegram command menu; continuing")
 
 
 async def post_shutdown(app: Application):
@@ -75,6 +85,10 @@ async def post_shutdown(app: Application):
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     lang = context.application.bot_data["db"].language(update.effective_user.id)
     await update.message.reply_text(t(lang, "choose"))
+
+
+async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
+    log.error("Unhandled Telegram update error", exc_info=context.error)
 
 
 def build_application(settings: Settings):
@@ -129,6 +143,7 @@ def build_application(settings: Settings):
         )
     )
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_router))
+    app.add_error_handler(error_handler)
     return app
 
 
