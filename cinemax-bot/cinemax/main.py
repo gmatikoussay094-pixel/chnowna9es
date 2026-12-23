@@ -14,7 +14,8 @@ from telegram.ext import (
 
 from cinemax.config import Settings
 from cinemax.db import Database
-from cinemax.open_catalog import OpenFilmCatalog\nfrom cinemax.catalog import AuthorizedCatalog
+from cinemax.open_catalog import OpenFilmCatalog
+from cinemax.catalog import AuthorizedCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
 from cinemax.tmdb import TMDBClient
@@ -33,6 +34,8 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     lang = context.application.bot_data["db"].language(update.effective_user.id)
     message_text = update.message.text
+    if message_text == "🎞️ مشاهدة داخل البوت":
+        return await user.begin_authorized_catalog(update, context)
     mapping = {
         t(lang, "trending"): "trending",
         t(lang, "top"): "top",
@@ -105,7 +108,8 @@ def build_application(settings: Settings):
     app.bot_data["settings"] = settings
     app.bot_data["db"] = Database(settings.database_path)
     app.bot_data["tmdb"] = TMDBClient(settings.tmdb_api_key)
-    app.bot_data["open_catalog"] = OpenFilmCatalog()\n    app.bot_data["authorized_catalog"] = AuthorizedCatalog()
+    app.bot_data["open_catalog"] = OpenFilmCatalog()
+    app.bot_data["authorized_catalog"] = AuthorizedCatalog()
 
     conv = ConversationHandler(
         entry_points=[
@@ -124,6 +128,10 @@ def build_application(settings: Settings):
                 & filters.Regex(r"^(🆓 Films sous licences ouvertes|🆓 أفلام بتراخيص مفتوحة)$"),
                 user.begin_open_films,
             ),
+            MessageHandler(
+                filters.TEXT & filters.Regex(r"^🎞️ مشاهدة داخل البوت$"),
+                user.begin_authorized_catalog,
+            ),
         ],
         states={
             user.WAIT_MOVIE: [
@@ -134,6 +142,9 @@ def build_application(settings: Settings):
             ],
             user.WAIT_OPEN: [
                 MessageHandler(filters.TEXT & ~filters.COMMAND, user.open_films_search)
+            ],
+            user.WAIT_CATALOG: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, user.authorized_catalog_search)
             ],
         },
         fallbacks=[CommandHandler("cancel", cancel)],
