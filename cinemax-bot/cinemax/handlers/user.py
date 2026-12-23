@@ -122,7 +122,16 @@ async def callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def show_details(target, context, media, item_id, lang):
     try:
-        data = await context.application.bot_data["tmdb"].details(media, item_id)
+        db = context.application.bot_data["db"]
+        if not db.allow_request(target.from_user.id, limit=12, window_seconds=60):
+            await target.message.reply_text(
+                "برشا طلبات في وقت قصير. استنى دقيقة وعاود. / Trop de requêtes, réessayez dans une minute."
+            )
+            return
+        tmdb_language = "ar-SA" if lang == "ar" else "fr-FR"
+        data = await context.application.bot_data["tmdb"].details(
+            media, item_id, language=tmdb_language
+        )
         title = data.get("title") or data.get("name") or "—"
         overview = data.get("overview") or t(lang, "not_found")
         genres = ", ".join(item["name"] for item in data.get("genres", [])) or "—"
@@ -214,6 +223,77 @@ async def show_details(target, context, media, item_id, lang):
                 message,
                 parse_mode="HTML",
                 reply_markup=markup,
+            )
+
+        # Resolve viewing sources in the exact requested priority order.
+        source = await context.application.bot_data["viewing_sources"].resolve(
+            item_id, str(title)
+        )
+        if source["kind"] == "library":
+            item = source["item"]
+            caption = "🎬 " + str(item["title"])[:900]
+            if item.get("description"):
+                caption += "\n" + str(item["description"])[:700]
+            await target.message.reply_video(
+                video=item["file_id"], caption=caption, supports_streaming=True
+            )
+        elif source["kind"] == "archive":
+            item = source["item"]
+            verification = source["verification"]
+            buttons = InlineKeyboardMarkup([[
+                InlineKeyboardButton(
+                    "▶️ Internet Archive",
+                    url=item["item_url"],
+                )
+            ], [
+                InlineKeyboardButton(
+                    "📜 دليل الملكية العامة",
+                    url=verification["evidence_url"],
+                )
+            ]])
+            await target.message.reply_text(
+                "🆓 <b>متاح عبر Internet Archive</b>\n"
+                + html.escape(item["title"])
+                + "\nتمت مراجعته وإضافته لقائمة CINEMAX من المدير. تحقّق من شروط المصدر قبل أي إعادة توزيع.",
+                parse_mode="HTML",
+                reply_markup=buttons,
+            )
+        elif source["kind"] == "youtube":
+            await target.message.reply_text(
+                "📺 <b>نتيجة من قناة YouTube رسمية معتمدة</b>\n"
+                + html.escape(source["title"])
+                + "\n"
+                + html.escape(source["channel"]),
+                parse_mode="HTML",
+                reply_markup=InlineKeyboardMarkup([[
+                    InlineKeyboardButton("▶️ YouTube", url=source["url"])
+                ]]),
+            )
+        elif watch_link:
+            provider_names = []
+            if region_data:
+                for bucket, _label in bucket_labels:
+                    provider_names.extend(
+                        provider.get("provider_name", "")
+                        for provider in region_data.get(bucket, [])
+                        if provider.get("provider_name")
+                    )
+            names = ", ".join(dict.fromkeys(provider_names)) or "JustWatch"
+            await target.message.reply_text(
+                ("🌍 منصّات المشاهدة في تونس: " if lang == "ar" else "🌍 Disponibilité en Tunisie : ")
+                + html.escape(names)
+                + ("\nالمعلومات عبر TMDB / JustWatch." if lang == "ar" else "\nDonnées via TMDB / JustWatch."),
+                reply_markup=InlineKeyboardMarkup([[
+                    InlineKeyboardButton(
+                        "JustWatch / TMDB",
+                        url=watch_link,
+                    )
+                ]]),
+            )
+        else:
+            await target.message.reply_text(
+                "ما لقيناش حالياً مصدر مشاهدة متاح لهذا العنوان. / "
+                "Aucune option de visionnage trouvée pour ce titre."
             )
     except Exception:
         log.exception("TMDB detail lookup failed")
@@ -364,9 +444,22 @@ async def search_result(update, context, media):
         await update.message.reply_text(t(lang, "no_results"))
         return ConversationHandler.END
 
+    db = context.application.bot_data["db"]
+    if not db.allow_request(update.effective_user.id, limit=8, window_seconds=60):
+        await update.message.reply_text(
+            "برشا طلبات في وقت قصير. استنى دقيقة وعاود. / Trop de requêtes, réessayez dans une minute."
+        )
+        return ConversationHandler.END
+
     try:
-        data = await context.application.bot_data["tmdb"].search(media, query)
+        tmdb_language = "ar-SA" if lang == "ar" else "fr-FR"
+        tmdb = context.application.bot_data["tmdb"]
+        data = await tmdb.search(media, query, language=tmdb_language)
         results = data.get("results", [])[:8]
+        if not results:
+            fallback_language = "fr-FR" if lang == "ar" else "ar-SA"
+            data = await tmdb.search(media, query, language=fallback_language)
+            results = data.get("results", [])[:8]
         if not results:
             await update.message.reply_text(t(lang, "no_results"))
             return ConversationHandler.END
