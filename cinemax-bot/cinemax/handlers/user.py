@@ -250,12 +250,12 @@ async def show_details(target, context, media, item_id, lang):
             verification = source["verification"]
             buttons = InlineKeyboardMarkup([[
                 InlineKeyboardButton(
-                    "▶️ Internet Archive",
+                    ("▶️ Ouvrir Internet Archive" if lang == "fr" else "▶️ Internet Archive"),
                     url=item["item_url"],
                 )
             ], [
                 InlineKeyboardButton(
-                    "📜 دليل الملكية العامة",
+                    ("📜 Preuve du domaine public" if lang == "fr" else "📜 دليل الملكية العامة"),
                     url=verification["evidence_url"],
                 )
             ]])
