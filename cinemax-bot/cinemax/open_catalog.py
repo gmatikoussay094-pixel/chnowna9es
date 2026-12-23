@@ -55,6 +55,9 @@ class OpenFilmCatalog:
             ("fl[]", "title"),
             ("fl[]", "year"),
             ("fl[]", "licenseurl"),
+            ("fl[]", "mpaa"),
+            ("fl[]", "age_rating"),
+            ("fl[]", "content_rating"),
             ("rows", str(max(1, min(rows, 8)))),
             ("page", "1"),
             ("output", "json"),
@@ -70,12 +73,19 @@ class OpenFilmCatalog:
             identifier = str(doc.get("identifier") or "").strip()
             title = str(doc.get("title") or "").strip()
             license_url = _license_url(doc.get("licenseurl"))
+            rating = str(
+                doc.get("mpaa") or doc.get("age_rating") or doc.get("content_rating") or ""
+            ).strip().upper()
+            # Teen-safe allowlist: omit unrated and mature/unknown material.
+            if rating not in {"G", "PG", "TV-G", "TV-PG"}:
+                continue
             if not identifier or not title or not license_url:
                 continue
             results.append({
                 "identifier": identifier,
                 "title": title[:150],
                 "year": str(doc.get("year") or "")[:4],
+                "rating": rating,
                 "license_url": license_url,
                 "item_url": f"https://archive.org/details/{quote(identifier, safe='')}",
                 "embed_url": f"https://archive.org/embed/{quote(identifier, safe='')}",
