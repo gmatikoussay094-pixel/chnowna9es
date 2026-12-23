@@ -1,0 +1,11 @@
+TEXT = {
+'ar': {
+ 'welcome':'🎬 أهلاً بيك في CINEMAX!\nاكتشف الأفلام والمسلسلات بطريقة قانونية وآمنة.', 'search_movie':'🎬 البحث عن أفلام', 'search_tv':'📺 البحث عن مسلسلات', 'trending':'🔥 الأكثر رواجاً', 'top':'⭐ الأعلى تقييماً', 'genres':'🎭 حسب الصنف', 'trailers':'🎞️ الإعلانات الرسمية', 'streaming':'🌍 منصات المشاهدة القانونية', 'library':'📚 مكتبتي', 'settings':'⚙️ الإعدادات', 'about':'ℹ️ حول CINEMAX', 'choose':'اختار من القائمة:', 'send_title':'ابعثلي اسم العمل اللي تحب تلوّج عليه.', 'no_results':'ما لقيتش نتائج. جرّب اسم آخر.', 'error':'صار مشكل وقت الاتصال. عاود بعد شوية.', 'language':'اختار اللغة:', 'saved':'تم تغيير اللغة للعربية.', 'about_text':'CINEMAX يستعمل TMDB للمعلومات. لا يستضيف ولا يوزّع أعمالاً محمية بحقوق النشر دون ترخيص.', 'not_found':'المعلومة غير متوفرة.', 'admin_only':'الأمر هذا خاص بالإدارة.', 'added':'تسجّل الملف في المكتبة الخاصة.', 'removed':'تم حذف العنصر.', 'stats':'المستخدمون: {users}\nعناصر المكتبة: {library}', 'stream_none':'ما فماش بيانات منصات متاحة لتونس حالياً.'
+ },
+ 'fr': {
+ 'welcome':'🎬 Bienvenue sur CINEMAX !\nDécouvrez films et séries légalement.', 'search_movie':'🎬 Chercher un film', 'search_tv':'📺 Chercher une série', 'trending':'🔥 Tendances', 'top':'⭐ Les mieux notés', 'genres':'🎭 Par genre', 'trailers':'🎞️ Bandes-annonces officielles', 'streaming':'🌍 Streaming légal', 'library':'📚 Ma bibliothèque', 'settings':'⚙️ Paramètres', 'about':'ℹ️ À propos de CINEMAX', 'choose':'Choisissez une option :', 'send_title':'Envoyez le titre à rechercher.', 'no_results':'Aucun résultat. Essayez un autre titre.', 'error':'Erreur de connexion. Réessayez plus tard.', 'language':'Choisissez la langue :', 'saved':'Langue française activée.', 'about_text':'CINEMAX utilise TMDB pour les métadonnées. Aucun contenu protégé n’est distribué sans autorisation.', 'not_found':'Information indisponible.', 'admin_only':'Commande réservée à l’administration.', 'added':'Fichier ajouté à la bibliothèque privée.', 'removed':'Élément supprimé.', 'stats':'Utilisateurs : {users}\nÉléments : {library}', 'stream_none':'Aucune disponibilité de streaming en Tunisie pour le moment.'
+ }
+}
+
+def t(lang: str, key: str, **kwargs):
+    return TEXT.get(lang, TEXT['fr']).get(key, key).format(**kwargs)
