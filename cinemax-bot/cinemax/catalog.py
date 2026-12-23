@@ -54,9 +54,10 @@ class AuthorizedCatalog:
                 continue
 
             video_url = self._https_url(item.get("video_url"))
-            embed_url = self._https_url(item.get("embed_url"))
-            # A playable result must be explicitly supplied by the authorized API.
-            if not video_url and not embed_url:
+            # Telegram in-chat playback needs a direct, authorized video file URL.
+            # Embed-only pages are intentionally not treated as playable files.
+            rating = str(item.get("rating") or "").strip().upper()
+            if rating not in {"G", "PG", "TV-G", "TV-PG"} or not video_url:
                 continue
 
             normalized.append({
@@ -65,7 +66,7 @@ class AuthorizedCatalog:
                 "synopsis": str(item.get("synopsis") or "")[:1000],
                 "poster_url": self._https_url(item.get("poster_url")),
                 "video_url": video_url,
-                "embed_url": embed_url,
+                "rating": rating,
             })
         return normalized
 
