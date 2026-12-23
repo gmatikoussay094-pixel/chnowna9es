@@ -59,6 +59,9 @@ class TMDBClient:
             raise ValueError("Unsupported media type")
         return await self.get(f"/genre/{media}/list")
 
+    async def season_details(self, tv_id: int, season_number: int):
+        return await self.get(f"/tv/{tv_id}/season/{season_number}")
+
     async def discover_tv_genre(self, genre_id: int, page: int = 1):
         return await self.get(
             "/discover/tv",
