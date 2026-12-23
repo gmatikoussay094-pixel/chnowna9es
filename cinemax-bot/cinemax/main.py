@@ -15,6 +15,7 @@ from telegram.ext import (
 from cinemax.config import Settings
 from cinemax.db import Database
 from cinemax.open_catalog import OpenFilmCatalog
+from cinemax.open_sources import show_sources
 from cinemax.catalog import AuthorizedCatalog
 from cinemax.handlers import admin, user
 from cinemax.i18n import t
@@ -76,6 +77,7 @@ async def post_init(app: Application):
         BotCommand("stats", "Admin: statistics"),
         BotCommand("remove", "Admin: remove library item"),
         BotCommand("broadcast", "Admin: announcement"),
+        BotCommand("sources", "Open-film source directory"),
     ]
     try:
         await app.bot.set_my_commands(commands)
@@ -155,6 +157,7 @@ def build_application(settings: Settings):
 
     app.add_handler(CommandHandler("start", user.start))
     app.add_handler(CommandHandler("help", help_cmd))
+    app.add_handler(CommandHandler("sources", show_sources))
     app.add_handler(conv)
     app.add_handler(CommandHandler("addmovie", admin.add_start))
     app.add_handler(CommandHandler("stats", admin.stats))
