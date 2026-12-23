@@ -54,8 +54,19 @@ class TMDBClient:
         data["watch/providers"] = providers
         return data
 
-    async def genres(self):
-        return await self.get("/genre/movie/list")
+    async def genres(self, media: str = "movie"):
+        if media not in {"movie", "tv"}:
+            raise ValueError("Unsupported media type")
+        return await self.get(f"/genre/{media}/list")
+
+    async def discover_tv_genre(self, genre_id: int, page: int = 1):
+        return await self.get(
+            "/discover/tv",
+            with_genres=genre_id,
+            sort_by="popularity.desc",
+            include_adult="false",
+            page=page,
+        )
 
     async def discover(self, category: str, page: int = 1):
         if category == "trending":
