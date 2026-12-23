@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import os
 
+
 @dataclass(frozen=True)
 class Settings:
     telegram_token: str
@@ -8,6 +9,7 @@ class Settings:
     admin_ids: frozenset[int]
     database_path: str = "cinemax.db"
     log_level: str = "INFO"
+    youtube_api_key: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -21,4 +23,11 @@ class Settings:
         ids = frozenset(int(x.strip()) for x in raw_ids.split(",") if x.strip().isdigit())
         if not ids:
             raise RuntimeError("ADMIN_ID must contain at least one numeric Telegram user ID")
-        return cls(token, api_key, ids, os.getenv("DATABASE_PATH", "cinemax.db"), os.getenv("LOG_LEVEL", "INFO"))
+        return cls(
+            telegram_token=token,
+            tmdb_api_key=api_key,
+            admin_ids=ids,
+            database_path=os.getenv("DATABASE_PATH", "cinemax.db"),
+            log_level=os.getenv("LOG_LEVEL", "INFO"),
+            youtube_api_key=os.getenv("YOUTUBE_API_KEY", "").strip(),
+        )
