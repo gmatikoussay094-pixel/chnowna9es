@@ -181,3 +181,75 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except Exception:
             log.exception("Broadcast failed for user %s", user_id)
     await update.message.reply_text(f"Announcement sent to {sent} users.")
+
+
+
+def _https(value: str) -> bool:
+    parsed = urlparse(value.strip())
+    return parsed.scheme == "https" and bool(parsed.netloc)
+
+
+async def sponsor_add(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update, context):
+        return
+    parts = [p.strip() for p in " ".join(context.args).split("|", 3)]
+    if len(parts) != 4 or not parts[0] or not parts[3] or not _https(parts[3]):
+        await update.message.reply_text(
+            "Usage: /sponsor_add TITLE | DESCRIPTION | IMAGE_HTTPS_URL_OR_- | TARGET_HTTPS_URL"
+        )
+        return
+    image_url = None if parts[2] == "-" else parts[2]
+    if image_url and not _https(image_url):
+        await update.message.reply_text("Image URL must use HTTPS.")
+        return
+    context.application.bot_data["platform"].add_sponsor(parts[0], parts[1], image_url, parts[3])
+    await update.message.reply_text("تمت إضافة الشريك. سيظهر في Mini App كإعلان معلّم بوضوح.")
+
+
+async def sponsor_remove(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update, context):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.message.reply_text("Usage: /sponsor_remove ID")
+        return
+    ok = context.application.bot_data["platform"].remove_sponsor(int(context.args[0]))
+    await update.message.reply_text("تم إيقاف الإعلان." if ok else "المعرّف غير موجود.")
+
+
+async def event_add(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update, context):
+        return
+    parts = [p.strip() for p in " ".join(context.args).split("|", 3)]
+    if len(parts) != 4 or not parts[0] or not parts[3] or not _https(parts[3]):
+        await update.message.reply_text(
+            "Usage: /event_add TITLE | VENUE | DATE_OR_TIME | OFFICIAL_TICKET_HTTPS_URL"
+        )
+        return
+    context.application.bot_data["platform"].add_event(parts[0], parts[1], parts[2], parts[3])
+    await update.message.reply_text("تمت إضافة الفعالية ورابط التذاكر الرسمي.")
+
+
+async def event_remove(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update, context):
+        return
+    if not context.args or not context.args[0].isdigit():
+        await update.message.reply_text("Usage: /event_remove ID")
+        return
+    ok = context.application.bot_data["platform"].remove_event(int(context.args[0]))
+    await update.message.reply_text("تم إيقاف الفعالية." if ok else "المعرّف غير موجود.")
+
+
+async def vip_grant(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update, context):
+        return
+    if len(context.args) != 2 or not context.args[0].isdigit() or not context.args[1].isdigit():
+        await update.message.reply_text("Usage: /vip_grant TELEGRAM_USER_ID DAYS")
+        return
+    from datetime import datetime, timedelta, timezone
+    user_id, days = int(context.args[0]), int(context.args[1])
+    if user_id <= 0 or not 1 <= days <= 365:
+        await update.message.reply_text("User ID must be positive and days must be 1-365.")
+        return
+    expiry = (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+    context.application.bot_data["platform"].grant_vip(user_id, expiry)
+    await update.message.reply_text(f"VIP enabled for user {user_id} for {days} days. Configure billing separately before selling memberships.")
