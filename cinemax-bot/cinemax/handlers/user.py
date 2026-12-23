@@ -1,6 +1,7 @@
 import html
 import logging
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton, Update
+import os
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton, Update, WebAppInfo
 from telegram.ext import ContextTypes, ConversationHandler
 from cinemax.i18n import t
 from cinemax.tmdb import IMAGE
@@ -10,7 +11,11 @@ WAIT_MOVIE, WAIT_TV, WAIT_ADD, WAIT_OPEN, WAIT_CATALOG = range(5)
 
 
 def menu(lang):
-    rows = [
+    rows = []
+    mini_app_url = os.getenv("MINI_APP_URL", "").strip()
+    if mini_app_url.startswith("https://"):
+        rows.append([KeyboardButton("🍿 افتح CINEMAX", web_app=WebAppInfo(url=mini_app_url))])
+    rows += [
         [KeyboardButton(t(lang, "search_movie")), KeyboardButton(t(lang, "search_tv"))],
         [KeyboardButton(t(lang, "trending")), KeyboardButton(t(lang, "top"))],
         [KeyboardButton(t(lang, "tunisian")), KeyboardButton(t(lang, "genres"))],
