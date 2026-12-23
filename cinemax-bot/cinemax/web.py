@@ -47,10 +47,6 @@ async def lifespan(api: FastAPI):
     try:
         yield
     finally:
-        try:
-            await application.bot.delete_webhook(drop_pending_updates=False)
-        except Exception:
-            log.exception("Could not clear Telegram webhook during shutdown")
         if application.running:
             await application.stop()
         await post_shutdown(application)
