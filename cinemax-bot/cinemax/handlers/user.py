@@ -287,16 +287,21 @@ async def show_details(target, context, media, item_id, lang):
                         if provider.get("provider_name")
                     )
             names = ", ".join(dict.fromkeys(provider_names)) or "JustWatch"
-            await target.message.reply_text(
-                ("🌍 منصّات المشاهدة في تونس: " if lang == "ar" else "🌍 Disponibilité en Tunisie : ")
-                + html.escape(names)
-                + ("\nالمعلومات عبر TMDB / JustWatch." if lang == "ar" else "\nDonnées via TMDB / JustWatch."),
-                reply_markup=InlineKeyboardMarkup([[
+            markup = (
+                InlineKeyboardMarkup([[
                     InlineKeyboardButton(
                         "JustWatch / TMDB",
                         url=watch_link,
                     )
-                ]]),
+                ]])
+                if watch_link
+                else None
+            )
+            await target.message.reply_text(
+                ("🌍 منصّات المشاهدة في تونس: " if lang == "ar" else "🌍 Disponibilité en Tunisie : ")
+                + html.escape(names)
+                + ("\nالمعلومات عبر TMDB / JustWatch." if lang == "ar" else "\nDonnées via TMDB / JustWatch."),
+                reply_markup=markup,
             )
         else:
             await target.message.reply_text(
